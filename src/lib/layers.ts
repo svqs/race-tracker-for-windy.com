@@ -9,7 +9,7 @@ import { w, fill } from './copy';
 import type { LayerId, Watch } from './types';
 import type { Phase } from './race';
 
-export const LAYERS: ReadonlyArray<LayerId> = ['wind', 'gust', 'waves', 'swell1', 'pressure', 'currents', 'currentsTide', 'rain'];
+export const LAYERS: ReadonlyArray<LayerId> = ['wind', 'gust', 'waves', 'swell1', 'pressure', 'currents', 'currentsTide', 'rain', 'dustsm'];
 export const isLayer = (v: unknown): v is LayerId => typeof v === 'string' && (LAYERS as ReadonlyArray<string>).includes(v);
 
 /** the layer's name, as racetrack says it (copy.ts: layer… keys) */

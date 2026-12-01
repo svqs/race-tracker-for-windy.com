@@ -435,7 +435,10 @@
         const body = isTrack ? made.track : made.race;
         return new Response(JSON.stringify(body), { status: 200, headers: { 'content-type': 'application/json' } });
     };
-    window.__racetrackDataUrl = scenario === 'real' ? new URL('../data/race.json', location.href).toString() : 'mock://race.json';
+    // ?draft=koen: a draft race in data/drafts/<name>/ (its own race.json and track.json), as the plugin would show it
+    const draftQ = (new URLSearchParams(location.search).get('draft') || '').replace(/[^a-z0-9-]/gi, '');
+    window.__racetrackDataUrl = draftQ ? new URL(`../data/drafts/${draftQ}/race.json`, location.href).toString()
+        : scenario === 'real' ? new URL('../data/race.json', location.href).toString() : 'mock://race.json';
 
     window.W = {
         broadcast: { emit: (t, ...a) => { console.log('[W.broadcast]', t, ...a); (listeners[t] || []).slice().forEach(f => f(...a)); }, on: (t, f) => (listeners[t] = listeners[t] || []).push(f), off: (t, f) => { listeners[t] = (listeners[t] || []).filter(x => x !== f); } },

@@ -68,8 +68,14 @@
         {#if phase === 'before'}
             <div class="status-line wait"><i class="live-dot"></i><span>{ W.notStarted }</span></div>
             <div class="card status">
-                <b class="h3">{ countdownTitle }</b>
-                <small>{ fill(W.startsAt, { day: day(race.start.time), clock: clock(race.start.time), place: race.start.name }) }</small>
+                {#if race.start.confirmed}
+                    <b class="h3">{ countdownTitle }</b>
+                    <small>{ fill(W.startsAt, { day: day(race.start.time), clock: clock(race.start.time), place: race.start.name }) }</small>
+                {:else}
+                    <!-- the start is a window (race.json start.confirmed false): no countdown, the target day -->
+                    <b class="h3">{ W.soonTitle }</b>
+                    <small>{ fill(W.soonText, { place: race.start.name, day: startClock, short: race.athlete.short }) }</small>
+                {/if}
             </div>
         {:else if phase === 'finished' || phase === 'retired'}
             <div class="card status">
@@ -272,7 +278,7 @@
     import config from './pluginConfig';
     import { LOGO_FONT_CSS } from './lib/logo-font';
     import { themeCss } from './lib/theme';
-    import { words, fill, rich, nth, t as tr } from './lib/copy';
+    import { words, fill, rich, nth, t as tr, COPY } from './lib/copy';
     import { defaultDataUrl, loadRace, lastLoaded } from './lib/source';
     import { trackUrl } from './lib/data';
     import { raceState, motion, thinned, fmtDuration } from './lib/race';
@@ -303,7 +309,9 @@
     let bodyEl: HTMLElement;
 
     /* ---------- wording ---------- */
-    $: W = $words;
+    // the athlete's own wording (race.json "words") over copy.ts's, straight from race.json: the store set further down
+    // reaches the other components, but this page would read it one update late
+    $: W = race?.words ? { ...$words, ...race.words } : $words;
 
     /* ---------- units: the viewer's own Windy units (Windy's settings), nothing to pick in racetrack ---------- */
     const windyUnits = (): SettingsT => {
@@ -352,6 +360,15 @@
     let now = Date.now();
 
     $: race = loaded?.race ?? null;
+    // race.json "words": this athlete's wording over copy.ts's (e.g. "Whole crossing"); set only when it changes
+    let wordsKey = '';
+    $: {
+        const k = JSON.stringify(race?.words ?? {});
+        if (k !== wordsKey) {
+            wordsKey = k;
+            words.set({ ...COPY, ...(race?.words ?? {}) });
+        }
+    }
     $: track = loaded?.track ?? null;
     $: st = race && track ? raceState(race, track, now) : null;
     $: phase = st?.phase ?? 'before';

@@ -5,6 +5,7 @@
 import { KNOT } from './units';
 import { isLayer } from './layers';
 import type { RaceInfo, RaceTrack, TrackPoint, Place, Link, LayerId } from './types';
+import { COPY } from './copy';
 
 const rec = (v: unknown): Record<string, unknown> | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : null);
 const str = (v: unknown, max = 600): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
@@ -49,7 +50,8 @@ export function readRace(value: unknown): RaceInfo | null {
             about: str(a?.about, 1200) || str(o.about, 1200), links: readLinks(a?.links, a?.url),
         },
         race: { name: str(r?.name, 120), short: str(r?.short, 60) || str(r?.name, 60), url: safeUrl(r?.url), about: str(r?.about, 1200), links: readLinks(r?.links, r?.url) },
-        start: { ...start, time: startTime },
+        start: { ...start, time: startTime, confirmed: rec(o.start)?.confirmed !== false },
+        words: readWords(o.words),
         finish,
         status,
         endTime: readTime(o.endTime),
@@ -118,6 +120,13 @@ export function withRanking(race: RaceInfo, raw: unknown): RaceInfo {
     const status = str(o?.status, 10).toUpperCase();
     const ok = Number.isInteger(rank) && Number.isInteger(of) && rank >= 1 && rank <= of && of <= 500 && (!status || status === 'RAC');
     return ok ? { ...race, ranking: { rank, of, class: str(o?.class, 40) } } : race;
+}
+
+/** race.json "words": only copy.ts's keys, as short plain text */
+export function readWords(v: unknown): Record<string, string> {
+    const o = rec(v);
+    if (!o) {return {};}
+    return Object.fromEntries(Object.entries(o).filter(([k, x]) => k in COPY && typeof x === 'string' && x.trim()).map(([k, x]) => [k, str(x, 240).trim()]));
 }
 
 /** A photo: a file next to race.json, an https address, or (for the sandbox) a picture written into the file */

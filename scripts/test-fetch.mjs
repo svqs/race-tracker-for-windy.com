@@ -240,6 +240,22 @@ await scenario('D29 ranking (ranking.json from the organisers\' tracker): read w
     assert.equal(L.readRace({ ...race, official: { url: 'javascript:alert(1)' } }).officialUrl, '', 'only https links');
     assert.deepEqual([1, 2, 3, 4, 8, 11, 12, 13, 21, 22, 23, 101, 111].map(L.nth), ['1st', '2nd', '3rd', '4th', '8th', '11th', '12th', '13th', '21st', '22nd', '23rd', '101st', '111th']);
 });
+await scenario('D30 a start window (start.confirmed false): before the start until confirmed, whatever the time or positions', async () => {
+    const win = L.readRace({ ...race, start: { ...race.start, time: iso(NOW - 2 * H), confirmed: false } });
+    assert.equal(win.start.confirmed, false);
+    assert.equal(L.readRace(race).start.confirmed, true, 'confirmed unless race.json says false');
+    const pts = L.readTrack({ points: [{ t: iso(NOW - H), lat: 28.3, lon: -16.5 }] });
+    assert.equal(L.raceState(win, pts, NOW).phase, 'before', 'the target time has passed and a position came in: still before');
+    const go = L.readRace({ ...race, start: { ...race.start, time: iso(NOW - 2 * H), confirmed: true } });
+    assert.equal(L.raceState(go, pts, NOW).phase, 'racing');
+});
+await scenario('D31 race.json "words": only copy.ts\'s keys, plain short text; Saharan dust is a layer', async () => {
+    const r = L.readRace({ ...race, words: { actWhole: 'Whole route', soonTitle: ' Soon over the Atlantic ', nope: 'x', statTime: 3, retired: '' } });
+    assert.deepEqual(r.words, { actWhole: 'Whole route', soonTitle: 'Soon over the Atlantic' });
+    assert.deepEqual(L.readRace(race).words, {});
+    assert.ok(L.isLayer('dustsm'));
+    assert.equal(L.readRace({ ...race, watch: [{ layer: 'dustsm', text: 'Dust' }] }).watch.length, 1);
+});
 await scenario('D24 finished / retired: no live speed, the race time', async () => {
     for (const status of ['finished', 'retired']) {
         const st = L.raceState({ ...R, status, endTime: START + 4 * H }, T, NOW);

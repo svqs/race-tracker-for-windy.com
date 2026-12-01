@@ -48,7 +48,8 @@ export function raceState(race: RaceInfo, track: RaceTrack, now = Date.now()): R
     // start (in the harbour, on the way there), shown on the map without a track
     const pts = track.points.filter(p => p.t >= race.start.time - 6 * 3600e3);
     const last = track.points[track.points.length - 1] || null;
-    const phase: Phase = race.status !== 'racing' ? race.status : now < race.start.time && !pts.some(p => p.t >= race.start.time) ? 'before' : 'racing';
+    const phase: Phase = race.status !== 'racing' ? race.status
+        : !race.start.confirmed || (now < race.start.time && !pts.some(p => p.t >= race.start.time)) ? 'before' : 'racing';
     let sailed = 0;
     const racing = pts.filter(p => p.t >= race.start.time);
     for (let i = 1; i < racing.length; i++) {sailed += distanceKm(racing[i - 1], racing[i]);}

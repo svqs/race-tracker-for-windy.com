@@ -32,12 +32,22 @@ export interface RaceInfo {
         links: Link[];
     };
     race: { name: string; short: string; url: string; about: string; links: Link[] };
-    start: Place & { time: number };
+    /**
+     * where and when it starts. confirmed false: the start is a window, not a fixed time (Koen Darras leaves "when the
+     * trade winds allow"); the plugin then says "soon", shows the target day, and stays before the start until
+     * race.json says confirmed (no countdown that runs out while he waits in port)
+     */
+    start: Place & { time: number; confirmed: boolean };
     finish: Place;
     /** "racing" by default; "finished" or "retired" when it's over */
     status: 'racing' | 'finished' | 'retired';
     /** when they crossed the line (or stopped racing) */
     endTime: number | null;
+    /**
+     * race.json "words": the plugin's wording for this athlete, by copy.ts key (e.g. "actWhole": "Whole crossing" for
+     * a crossing that isn't a race). Only keys copy.ts has; everything else keeps copy.ts's words.
+     */
+    words: Record<string, string>;
     /** others to follow on the athlete's page: a sponsor, the organiser… */
     follow: { name: string; links: Link[] }[];
     /**
@@ -73,7 +83,7 @@ export interface Ranking {
 /** a YouTube video: its id (11 characters), upright (a Short, or "vertical": true) or wide, a title and when it was posted */
 export interface Video { id: string; vertical: boolean; title: string; date: number | null }
 
-export type LayerId = 'wind' | 'gust' | 'waves' | 'swell1' | 'pressure' | 'currents' | 'currentsTide' | 'rain';
+export type LayerId = 'wind' | 'gust' | 'waves' | 'swell1' | 'pressure' | 'currents' | 'currentsTide' | 'rain' | 'dustsm';
 /** phase: only before the start, or only once racing (and after); none: always */
 export interface Watch { layer: LayerId; text: string; phase?: 'before' | 'racing' }
 

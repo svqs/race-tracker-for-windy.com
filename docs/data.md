@@ -155,10 +155,31 @@ official race tracker without the organiser's permission.
    except the last ends with one).
 3. Commit. The `validate` workflow checks the file; a red ✗ means the file needs fixing.
 
+## A start that isn't fixed yet
+
+`"start": { …, "time": "2027-01-03T08:00:00Z", "confirmed": false }`: the time is the target. Until `confirmed` is
+`true`, the plugin stays before the start whatever the clock or the positions say: no countdown, "Leaves around" the
+target day, and a card with `soonTitle` / `soonText` (change them in `words`). Once the athlete has really left, set the
+real `time` and `"confirmed": true` (or remove `confirmed`).
+
+## Wording for one athlete
+
+`"words": { "actWhole": "Whole route", "soonTitle": "Soon over the Atlantic", … }` changes any phrase in
+`src/lib/copy.ts` by its key, for this race only. `{short}`, `{place}`, `{day}` are filled in where copy.ts fills them.
+Unknown keys are ignored.
+
+## Drafts
+
+`data/drafts/<name>/` holds a race that isn't live yet (its own race.json and track.json). The plugin never reads it;
+the sandbox shows it with `?draft=<name>` (e.g. http://localhost:8765/harness/index.html?draft=koen).
+
 ## Following someone else
 
-1. Change `data/race.json` (athlete, race, start, finish, status `racing`).
-2. Empty `data/track.json` (`"points": []`).
+1. Copy the draft over: `data/drafts/<name>/race.json` → `data/race.json` (athlete, race, start, finish, status
+   `racing`), with any photos next to it.
+2. Empty `data/track.json` (`"points": []`), and delete `data/ranking.json` and `data/videos.json` (the old race's).
+   Without `official` in race.json there's no ranking and no race tracker backup; without `youtube`, no videos.
 3. Set the new feed in the repository's Actions variables.
 4. Change the plugin's `title` and `description` in `src/pluginConfig.ts`, bump the version and publish.
    Only the title in Windy's plugin list needs a new version; the plugin reads everything else from `race.json`.
+   (A plugin that knows `start.confirmed` and `words`, 1.2.10 or later, must be published before a race that uses them.)

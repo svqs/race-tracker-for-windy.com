@@ -371,6 +371,20 @@ with sync_playwright() as p:
         check(f'S21 phone {w}: the boat a step smaller than on desktop at every zoom (16, 13, 11 px wide)', hw == [16, 13, 11], (hw, z))
         ctx.close()
 
+    # S22 a draft race (data/drafts/koen) with a start window: "soon", the target day, the athlete's own wording -----
+    ctx, pg = open_page(b, 'draft=koen')
+    check('S22 draft: Koen\'s start window says "Soon over the Atlantic" and the day, no countdown', text(pg, '.card.status .h3') == 'Soon over the Atlantic' and 'Tenerife when the trade winds allow' in text(pg, '.card.status small') and pg.locator('.card.head .stats .big').count() == 2, (text(pg, '.card.status'), pg.locator('.card.head .stats .big').count()))
+    check('S22 draft: his own wording (race.json "words"): the route button, "the crossing"', [x.strip() for x in pg.evaluate("[...document.querySelectorAll('.act b')].map(e => e.textContent)")] == ['Find Koen', 'The route', 'Follow Koen'] and 'crossing' in text(pg, '.status-line'), pg.evaluate("[...document.querySelectorAll('.act b')].map(e => e.textContent)"))
+    check('S22 draft: "soon" tag, and Saharan dust among the layers', 'soon' in text(pg, '.tag').lower() and 'Saharan dust' in text(pg, '.watch'))
+    shot(pg, 'S22-draft-koen')
+    no_errors(pg, 'S22')
+    ctx.close()
+    ctx, pg = open_page(b, 'draft=koen', w=320, h=760, phone=True)
+    pg.click('.mact >> nth=0'); pg.wait_for_timeout(700)
+    over = pg.evaluate("[...document.querySelectorAll('.mwrap .stats > div')].map(d => [...d.children].some(c => c.scrollWidth > c.clientWidth + 1))")
+    check('S22 draft phone 320: the two numbers before the start fit (half the width each)', len(over) == 2 and not any(over), over)
+    ctx.close()
+
     # S18 phones ---------------------------------------------------------------------------------------------------
     for w in [320, 390]:
         ctx, pg = open_page(b, 'scenario=racing', w=w, h=760 if w < 390 else 844, phone=True)

@@ -8,7 +8,7 @@
  *
  * Names of the athlete, the race and the places come from data/race.json, not from here.
  */
-import { writable } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 
 type Item = [key: string, text: string, note?: string];
 export interface CopyGroup { id: string; title: string; items: Item[] }
@@ -29,6 +29,9 @@ export const COPY_GROUPS: CopyGroup[] = [
         ['rank', '{nth} of {of}', 'Next to the name, and {nth} on the map: the rank in the class from the organisers’ tracker'],
         ['rankTitle', '{nth} of {of} in {class}: see the whole fleet on the race tracker', 'Hover text of the rank (it opens the race tracker)'],
         ['statStartsIn', 'Starts in'], ['statDistance', 'Distance'], ['statStart', 'Start'], ['statAverage', 'Average'],
+        ['soonTitle', 'Starting soon', 'Before a start that isn’t fixed yet (race.json start.confirmed false); race.json words can change it'],
+        ['soonText', 'Leaves {place} when the weather allows, around {day}.'],
+        ['statLeaves', 'Leaves around'],
         ['startsIn', 'Starts in {time}'], ['startsAt', '{day}, {clock} from {place}'], ['startsNow', 'Starting any minute'],
         ['finishedIn', 'Finished in {time}'], ['retired', 'Out of the race'],
         ['lastPos', 'Last position {ago}'], ['notStarted', 'The race hasn’t started yet'], ['noPosYet', 'The race has started. {short}’s first position shows up here soon.'], ['lastQuiet', 'The tracker can go quiet for a while at sea. The next position will show up here.'],
@@ -55,7 +58,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         ['watchTitle', 'Things to look out for', 'Windy layers with one line each; tap one to see it on the map'],
         ['watchOn', 'On the map'], ['watchShow', 'Show'],
         ['layer_wind', 'Wind'], ['layer_gust', 'Gusts'], ['layer_waves', 'Waves'], ['layer_swell1', 'Swell'],
-        ['layer_pressure', 'Pressure'], ['layer_currents', 'Ocean currents'], ['layer_currentsTide', 'Tidal currents'], ['layer_rain', 'Rain and squalls'],
+        ['layer_pressure', 'Pressure'], ['layer_currents', 'Ocean currents'], ['layer_currentsTide', 'Tidal currents'], ['layer_rain', 'Rain and squalls'], ['layer_dustsm', 'Saharan dust'],
         ['watch_wind', 'What’s pushing {short}: how hard, and from where.'],
         ['watch_windBefore', 'The wind at the start sets the pace for the first hours.'],
         ['watch_gust', 'Sudden stronger wind: the moments that break things on board.'],
@@ -65,6 +68,7 @@ export const COPY_GROUPS: CopyGroup[] = [
         ['watch_currents', 'Ocean currents along the route can help the boat along or hold it back.'],
         ['watch_currentsTide', 'Near the coast the tide pushes the boats around. It matters most right at the start.'],
         ['watch_rain', 'Showers and squalls bring sudden, strong wind shifts.'],
+        ['watch_dustsm', 'Dust blown off the Sahara: hazy air and a hazy horizon.'],
         ['boatTitle', 'The boat'], ['boatSpeed', 'Speed'], ['boatCourse', 'Course'], ['boatAverage', 'Average speed'],
         ['boatSailed', 'Sailed so far'], ['boatPosition', 'Position'],
         ['sail1', 'Upwind'], ['sail2', 'Close reach'], ['sail3', 'Beam reach'], ['sail4', 'Broad reach'], ['sail5', 'Downwind'],
@@ -119,7 +123,7 @@ export const COPY: Record<string, string> = Object.fromEntries(COPY_GROUPS.flatM
 export const words = writable<Record<string, string>>({ ...COPY });
 
 /** a phrase by key, outside the template (map labels, messages) */
-export const w = (key: string): string => COPY[key] ?? key;
+export const w = (key: string): string => get(words)[key] ?? COPY[key] ?? key;
 
 /** fills {name} placeholders; {racetrack} becomes the plain word */
 export function fill(s: string, vars: Record<string, string | number> = {}): string {

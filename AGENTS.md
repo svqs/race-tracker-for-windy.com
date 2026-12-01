@@ -68,6 +68,15 @@ lists every test scenario and the checks to do by hand in real Windy.
   the organisers' map's positions (every 15 minutes), each marked `"src": "official"`, never within 30 minutes of a feed
   position; the feed stays first. A feed that fails is fine when the backup fills in; the map unreadable never stops the
   feed. Repository variable `OFFICIAL_BACKUP=off` switches it off. No plugin release needed (data only).
+- **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
+  Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
+  draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".
+- **A start window** (race.json `start.confirmed: false`): no countdown; "Leaves around" the target day and the
+  distance in the top bar, and a card titled `soonTitle` ("Soon over the Atlantic" for Koen) with `soonText`; it stays
+  before the start, whatever the time or positions, until race.json says `confirmed` (with the real time).
+- **Wording per athlete** (race.json `words`, copy.ts keys only): e.g. Koen's "The route" / "Whole route", "The crossing
+  hasn't started yet", "Crossing time". The panel takes them straight from race.json; other parts via the words store.
+- **Saharan dust** (`dustsm`) is one of the layers race.json `watch` can use.
 - **Official tracker check** (race.json `official`, carto.routedurhum.com, `scripts/official.mjs`): holds back positions
   the organisers' map doesn't show yet. SWITCHED OFF on 1 Nov (commented out in `scripts/fetch-track.mjs`); the owner
   turns it back on from 2 Nov afternoon. The track starts at the start either way.

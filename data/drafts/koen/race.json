@@ -1,0 +1,98 @@
+{
+    "athlete": {
+        "name": "Koen Darras",
+        "short": "Koen",
+        "boat": "Kiteboard",
+        "boatName": "",
+        "country": "Belgium",
+        "flag": "BE",
+        "photo": "",
+        "background": "",
+        "url": "",
+        "links": [
+            {
+                "label": "Instagram",
+                "url": "https://www.instagram.com/koendarras/"
+            }
+        ]
+    },
+    "race": {
+        "name": "Atlantic Kite Crossing",
+        "short": "Atlantic Kite Crossing",
+        "url": "",
+        "about": "",
+        "links": []
+    },
+    "start": {
+        "name": "Tenerife",
+        "lat": 28.4636,
+        "lon": -16.2518,
+        "time": "2027-01-03T08:00:00Z",
+        "confirmed": false
+    },
+    "finish": {
+        "name": "Martinique",
+        "lat": 14.6037,
+        "lon": -61.0742
+    },
+    "status": "racing",
+    "endTime": null,
+    "source": "Koen’s GPS tracker",
+    "track": "track.json",
+    "words": {
+        "soonTitle": "Soon over the Atlantic",
+        "soonText": "{short} leaves {place} when the trade winds allow, around {day}.",
+        "notStarted": "The crossing hasn’t started yet",
+        "noPosYet": "The crossing has started. {short}’s first position shows up here soon.",
+        "actWhole": "Whole route",
+        "actWholeBefore": "The route",
+        "cardWhole": "Whole route",
+        "statTime": "Crossing time",
+        "retired": "Stopped the crossing",
+        "waitText": "The track shows up here and on the map once {short} is out on the water.",
+        "trackEmpty": "No positions yet. They show up here once the crossing starts.",
+        "aboutRace": "The crossing",
+        "loading": "Loading the crossing…",
+        "loadErrorEmpty": "Couldn’t load the crossing. Check your connection and try again.",
+        "videoTitle": "From the Atlantic",
+        "videoWatch": "Watch video updates from the Atlantic",
+        "credits": "Forecast by ECMWF on Windy. Positions from Koen’s GPS tracker.",
+        "watch_waves": "Out on the open Atlantic the waves build over thousands of kilometres.",
+        "boatTitle": "Out on the water"
+    },
+    "follow": [
+        {
+            "name": "Windy.com",
+            "links": [
+                {
+                    "label": "Instagram",
+                    "url": "https://www.instagram.com/windy_forecast/"
+                },
+                {
+                    "label": "Facebook",
+                    "url": "https://www.facebook.com/windyforecast"
+                }
+            ]
+        }
+    ],
+    "watch": [
+        {
+            "layer": "wind",
+            "phase": "before",
+            "text": "{short} leaves when the northeast trade winds allow. Watch them settle in."
+        },
+        {
+            "layer": "dustsm",
+            "text": "Between the Canaries and Cape Verde, dust blown off the Sahara can haze the air."
+        },
+        {
+            "layer": "gust",
+            "text": "Around Cape Verde the islands make the wind gusty: hard work on a kite."
+        },
+        {
+            "layer": "rain",
+            "phase": "racing",
+            "text": "Closer to the Caribbean, squalls bring sudden wind shifts and downpours."
+        }
+    ]
+}

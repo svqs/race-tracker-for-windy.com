@@ -6,8 +6,12 @@
         <small>{ [race.athlete.boat, race.athlete.boatName, race.race.short].filter(Boolean).join(' · ') }</small>
     </span>
 </div>
-<div class="stats">
-    {#if st.phase === 'before'}
+<div class="stats" class:two={ st.phase === 'before' && !race.start.confirmed }>
+    {#if st.phase === 'before' && !race.start.confirmed}
+        <!-- a start window, not a fixed time: the target day, no countdown -->
+        <div><span class="lbl">{ $words.statLeaves }</span><span class="big num">{ startClock }</span></div>
+        <div><span class="lbl">{ $words.statDistance }</span><span class="big num">{ fmtDist(st.toFinish, u.dist) } <small>{ distLabel(u.dist) }</small></span></div>
+    {:else if st.phase === 'before'}
         <div><span class="lbl">{ $words.statStartsIn }</span><span class="big num">{ countdown }</span></div>
         <div><span class="lbl">{ $words.statDistance }</span><span class="big num">{ fmtDist(st.toFinish, u.dist) } <small>{ distLabel(u.dist) }</small></span></div>
         <div><span class="lbl">{ $words.statStart }</span><span class="big num">{ startClock }</span></div>
@@ -58,6 +62,8 @@
         &:hover, &:focus-visible { background: var(--rt-rankLine); border-color: var(--rt-rankText); color: #fff; } }
     small { color: var(--rt-uSub, #b0b0b0); font-size: 12px; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; } }
+    /* before a start window there are two numbers (the day, the distance): half the width each */
+    .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .lbl { font-size: 12px; color: var(--rt-uSub, #b0b0b0); white-space: nowrap; }
     .big { font-family: inherit; font-weight: 400; font-size: 22px; line-height: 1; white-space: nowrap; small { font-size: 12px; } }
     @media (max-width: 380px) { .big { font-size: 19px; } }

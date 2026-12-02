@@ -146,6 +146,15 @@ await scenario('F11 a position from the future (a tracker clock glitch) is skipp
     assert.ok(t.every(x => x < NOW + H), 'nothing from the future is stored');
     assert.ok(t.includes(Math.floor((START + 3 * H) / 1000) * 1000), `the later real position came in (${t.map(iso).join(', ')})`);
 });
+await scenario('F39 race.json "feed": "off" (the feed in the variables is the race before\'s): nothing read, track.json untouched', async () => {
+    const dir = folder(); answer = yb([ybPos(1), ybPos(2)]);
+    writeFileSync(path.join(dir, 'data/race.json'), JSON.stringify({ ...race, feed: 'off' }));
+    const before = raw(dir);
+    const r = await run(dir, YB_ENV);
+    assert.equal(r.code, 0, r.out);
+    assert.match(r.out, /"feed": "off"/);
+    assert.equal(raw(dir), before);
+});
 await scenario('F12 YB link without a tracker name: a clear error', async () => {
     const dir = folder();
     const r = await run(dir, { ...YB_ENV, TRACK_FEED_URL: 'https://app.yb.tl/' });

@@ -31,6 +31,12 @@ if (!type || !url) {
     process.exit(0);
 }
 const race = JSON.parse(readFileSync('data/race.json', 'utf8'));
+// race.json "feed": "off": the repository's feed belongs to someone else (the race before), so nothing is read until
+// the new athlete's tracker is set in the Actions variables and "feed" is removed (owner, 2 Dec: Milan → Koen)
+if (race.feed === 'off') {
+    console.log('race.json says "feed": "off": no positions are read (the feed in the Actions variables is not this race\'s).');
+    process.exit(0);
+}
 /** a number from the feed, or null when it's missing or not a number (Number(null) would be 0: a boat off Africa) */
 const num = v => (v === null || v === undefined || v === '' ? null : Number.isFinite(Number(v)) ? Number(v) : null);
 const place = (lat, lon) => (lat !== null && lon !== null && lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180);

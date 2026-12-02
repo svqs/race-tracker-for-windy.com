@@ -1,47 +1,68 @@
 {
     "athlete": {
-        "name": "Milan Koláček",
-        "short": "Milan",
-        "boat": "Class40",
+        "name": "Koen Darras",
+        "short": "Koen",
+        "boat": "Kiteboard",
         "boatName": "",
-        "country": "Czechia",
-        "flag": "CZ",
-        "photo": "milan.jpg",
-        "background": "boat-bg.jpg",
+        "country": "Belgium",
+        "tagline": "Windy athlete",
+        "flag": "BE",
+        "photo": "koen.jpg",
+        "background": "",
         "url": "",
         "links": [
             {
                 "label": "Instagram",
-                "url": "https://www.instagram.com/milan_kolacek/"
-            },
-            {
-                "label": "Facebook",
-                "url": "https://www.facebook.com/milankolacekracing"
+                "url": "https://www.instagram.com/koendarras/"
             }
         ]
     },
     "race": {
-        "name": "Route du Rhum – Destination Guadeloupe 2026",
-        "short": "Route du Rhum 2026",
-        "url": "https://www.routedurhum.com",
+        "name": "Atlantic Kite Crossing",
+        "short": "Atlantic Kite Crossing",
+        "url": "",
         "about": "",
         "links": []
     },
     "start": {
-        "name": "Saint-Malo",
-        "lat": 48.7286,
-        "lon": -1.9,
-        "time": "2026-11-01T12:02:00Z"
+        "name": "Tenerife",
+        "lat": 28.4636,
+        "lon": -16.2518,
+        "time": "2027-01-03T08:00:00Z",
+        "confirmed": false
     },
     "finish": {
-        "name": "Pointe-à-Pitre",
-        "lat": 16.22,
-        "lon": -61.53
+        "name": "Martinique",
+        "lat": 14.6037,
+        "lon": -61.0742
     },
     "status": "racing",
     "endTime": null,
-    "source": "Milan’s boat tracker",
+    "source": "Koen’s GPS tracker",
     "track": "track.json",
+    "words": {
+        "soonTitle": "Soon over the Atlantic",
+        "soonText": "{short} leaves {place} when the trade winds allow, around {day}.",
+        "notStarted": "The crossing hasn’t started yet",
+        "noPosYet": "The crossing has started. {short}’s first position shows up here soon.",
+        "actWhole": "Whole route",
+        "actWholeBefore": "The route",
+        "cardWhole": "Whole route",
+        "statTime": "Crossing time",
+        "retired": "Stopped the crossing",
+        "waitText": "The track shows up here and on the map once {short} is out on the water.",
+        "trackEmpty": "No positions yet. They show up here once the crossing starts.",
+        "aboutRace": "The crossing",
+        "loading": "Loading the crossing…",
+        "loadErrorEmpty": "Couldn’t load the crossing. Check your connection and try again.",
+        "videoTitle": "From the Atlantic",
+        "videoWatch": "Watch video updates from the Atlantic",
+        "credits": "Forecast by ECMWF on Windy. Positions from Koen’s GPS tracker.",
+        "watch_waves": "Out on the open Atlantic the waves build over thousands of kilometres.",
+        "boatTitle": "Out on the water",
+        "watchTitle": "The weather he’ll cross",
+        "actTeaser": "About the crossing"
+    },
     "follow": [
         {
             "name": "Windy.com",
@@ -59,17 +80,50 @@
     ],
     "watch": [
         {
-            "layer": "currentsTide",
-            "phase": "before",
-            "text": "Saint-Malo has some of the biggest tides in Europe. At the start they push the whole fleet around."
+            "layer": "dustsm",
+            "text": "Between the Canaries and Cape Verde the wind carries sand off the Sahara."
+        },
+        {
+            "layer": "gust",
+            "text": "Around Cape Verde the islands break the trade wind into gusts."
+        },
+        {
+            "layer": "waves",
+            "text": "On the open Atlantic they build over thousands of kilometres."
+        },
+        {
+            "layer": "rain",
+            "text": "Near the Caribbean: sudden wind shifts and heavy rain."
+        },
+        {
+            "layer": "wind",
+            "text": "The northeast trade winds: he leaves when they settle in."
         }
     ],
-    "official": {
-        "name": "Route du Rhum",
-        "url": "https://carto.routedurhum.com/en/index.html",
-        "boat": "59"
+    "teaser": {
+        "eyebrow": "Coming in January",
+        "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. He leaves Tenerife in the second half of January, as soon as the trade winds allow, and heads for Martinique.",
+        "facts": [
+            {
+                "label": "Leaves",
+                "value": "Second half of January"
+            },
+            {
+                "label": "Support boat",
+                "value": "Windfall"
+            }
+        ],
+        "sections": [
+            {
+                "title": "Why the Atlantic",
+                "text": "Koen made his name on mountains: Denali, then Mont Blanc, the Matterhorn and the Eiger in nine days, and ten 6,000 m peaks in the Andes in under two months. His project 7 Summits & 7 Seas takes him from the summits to the oceans. After kiting across the English Channel, the Atlantic is the big one: nobody has crossed it on a kite yet."
+            },
+            {
+                "title": "A day on the board",
+                "text": "He kites only in daylight, zigzagging downwind around his support boat Windfall, and sleeps on board at night. Before sunrise he goes back to the exact spot where he stopped, so every mile is his own. The whole crossing could take up to two months."
+            }
+        ],
+        "footer": "Keep Race Tracker in your plugins: the day {short} leaves, his live track shows up right here."
     },
-    "youtube": {
-        "playlist": "PLKGh7_gk-WF8"
-    }
+    "feed": "off"
 }

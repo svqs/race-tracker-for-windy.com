@@ -68,6 +68,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   the organisers' map's positions (every 15 minutes), each marked `"src": "official"`, never within 30 minutes of a feed
   position; the feed stays first. A feed that fails is fine when the backup fills in; the map unreadable never stops the
   feed. Repository variable `OFFICIAL_BACKUP=off` switches it off. No plugin release needed (data only).
+- **Live race since 2 Dec: Koen Darras** (owner): `data/race.json` is Koen's (the teaser until his start is confirmed),
+  with `"feed": "off"` because the Actions variables still hold Milan's YB feed (remove it once Koen's tracker is set).
+  Milan's Route du Rhum is kept in `data/archive/milan-rdr-2026/` (race, track, ranking, videos, photos); `npm start`
+  still makes its made-up day 4 from there. `npm run start:real` shows the live data (Koen) in developer mode.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

@@ -1,4 +1,4 @@
-// Writes a made-up race to data/sample/ (day 4 of the Route du Rhum, last position 11 minutes ago), so the plugin has a
+// Writes a made-up race to data/sample/ (day 4 of Milan's Route du Rhum, last position 11 minutes ago), so the plugin has a
 // boat and a track to show while you work on it (npm start runs this). data/sample/ is never published or committed.
 //   node scripts/make-sample.mjs            day 4, racing
 //   node scripts/make-sample.mjs quiet      no position for 5 hours
@@ -22,7 +22,9 @@ if (scenario.startsWith('draft:')) {
     console.log(`Draft ${name} in data/sample/: open it in Windy's developer mode`);
     process.exit(0);
 }
-const real = JSON.parse(readFileSync(new URL('../data/race.json', import.meta.url), 'utf8'));
+// Milan's Route du Rhum (data/archive/milan-rdr-2026): the made-up positions follow its route
+const MILAN = '../data/archive/milan-rdr-2026/';
+const real = JSON.parse(readFileSync(new URL(`${MILAN}race.json`, import.meta.url), 'utf8'));
 const now = Date.now();
 const start = scenario === 'finished' ? now - 15.5 * 864e5 : now - 4.3 * 864e5;
 const ROUTE = [[48.68, -2.02], [48.78, -2.6], [48.55, -5.4], [46.2, -8.2], [43.4, -10.4], [39.6, -11.8], [34.2, -17.4], [28.6, -21.6], [23.5, -31], [19.6, -43], [17.4, -53], [16.7, -60.4], [16.22, -61.53]];
@@ -55,12 +57,13 @@ const race = {
     endTime: scenario === 'finished' ? points[points.length - 1].t : null,
     source: 'made-up positions (data/sample, only on this computer)',
 };
-race.athlete = { ...real.athlete, photo: real.athlete.photo ? `../${real.athlete.photo}` : '', background: real.athlete.background ? `../${real.athlete.background}` : '', cover: real.athlete.cover ? `../${real.athlete.cover}` : '', boatPhoto: real.athlete.boatPhoto ? `../${real.athlete.boatPhoto}` : '' };
+const pic = f => (f ? `../archive/milan-rdr-2026/${f}` : '');
+race.athlete = { ...real.athlete, photo: pic(real.athlete.photo), background: pic(real.athlete.background), cover: pic(real.athlete.cover), boatPhoto: pic(real.athlete.boatPhoto) };
 mkdirSync(new URL('../data/sample/', import.meta.url), { recursive: true });
 writeFileSync(new URL('../data/sample/race.json', import.meta.url), JSON.stringify(race, null, 4) + '\n');
 writeFileSync(new URL('../data/sample/track.json', import.meta.url), `{\n    "updated": "${iso(now)}",\n    "points": [\n${points.map(p => '        ' + JSON.stringify(p)).join(',\n')}\n    ]\n}\n`);
 // the real videos (data/videos.json, from Milan's playlist) in the made-up race too, so the video card shows
-if (existsSync(new URL('../data/videos.json', import.meta.url))) {copyFileSync(new URL('../data/videos.json', import.meta.url), new URL('../data/sample/videos.json', import.meta.url));}
+if (existsSync(new URL(`${MILAN}videos.json`, import.meta.url))) {copyFileSync(new URL(`${MILAN}videos.json`, import.meta.url), new URL('../data/sample/videos.json', import.meta.url));}
 // and the real rank (data/ranking.json, from the organisers' tracker), so the rank shows while working on it
-if (existsSync(new URL('../data/ranking.json', import.meta.url))) {copyFileSync(new URL('../data/ranking.json', import.meta.url), new URL('../data/sample/ranking.json', import.meta.url));}
+if (existsSync(new URL(`${MILAN}ranking.json`, import.meta.url))) {copyFileSync(new URL(`${MILAN}ranking.json`, import.meta.url), new URL('../data/sample/ranking.json', import.meta.url));}
 console.log(`Sample race (${scenario}) in data/sample/: ${points.length} positions, start ${iso(start)}`);

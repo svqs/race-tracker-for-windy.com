@@ -199,7 +199,10 @@ the sandbox shows it with `?draft=<name>` (e.g. http://localhost:8765/harness/in
    `racing`), with any photos next to it.
 2. Empty `data/track.json` (`"points": []`), and delete `data/ranking.json` and `data/videos.json` (the old race's).
    Without `official` in race.json there's no ranking and no race tracker backup; without `youtube`, no videos.
-3. Set the new feed in the repository's Actions variables.
+3. Set the new feed in the repository's Actions variables. Until there is one, `"feed": "off"` in race.json stops
+   the Action from reading the old race's feed into the new track; remove it once the new feed is set.
+   (Done for Koen on 2 Dec 2026: Milan's race is in `data/archive/milan-rdr-2026/`, `"feed": "off"` until Koen's
+   tracker is known; Milan's feed was YB, `TRACK_FEED_TYPE` `yb`, still set in the variables.)
 4. Change the plugin's `title` and `description` in `src/pluginConfig.ts`, bump the version and publish.
    Only the title in Windy's plugin list needs a new version; the plugin reads everything else from `race.json`.
    (A plugin that knows `start.confirmed` and `words`, 1.2.10 or later, must be published before a race that uses them;

@@ -5,6 +5,7 @@
         "boat": "Kiteboard",
         "boatName": "",
         "country": "Belgium",
+        "tagline": "Windy athlete",
         "flag": "BE",
         "photo": "",
         "background": "",
@@ -58,7 +59,9 @@
         "videoWatch": "Watch video updates from the Atlantic",
         "credits": "Forecast by ECMWF on Windy. Positions from Koen’s GPS tracker.",
         "watch_waves": "Out on the open Atlantic the waves build over thousands of kilometres.",
-        "boatTitle": "Out on the water"
+        "boatTitle": "Out on the water",
+        "watchTitle": "The weather he’ll cross",
+        "actTeaser": "About the crossing"
     },
     "follow": [
         {
@@ -77,22 +80,49 @@
     ],
     "watch": [
         {
-            "layer": "wind",
-            "phase": "before",
-            "text": "{short} leaves when the northeast trade winds allow. Watch them settle in."
-        },
-        {
             "layer": "dustsm",
-            "text": "Between the Canaries and Cape Verde, dust blown off the Sahara can haze the air."
+            "text": "Between the Canaries and Cape Verde the wind carries sand off the Sahara."
         },
         {
             "layer": "gust",
-            "text": "Around Cape Verde the islands make the wind gusty: hard work on a kite."
+            "text": "Around Cape Verde the islands break the trade wind into gusts."
+        },
+        {
+            "layer": "waves",
+            "text": "On the open Atlantic they build over thousands of kilometres."
         },
         {
             "layer": "rain",
-            "phase": "racing",
-            "text": "Closer to the Caribbean, squalls bring sudden wind shifts and downpours."
+            "text": "Near the Caribbean: sudden wind shifts and heavy rain."
+        },
+        {
+            "layer": "wind",
+            "text": "The northeast trade winds: he leaves when they settle in."
         }
-    ]
+    ],
+    "teaser": {
+        "eyebrow": "Coming in January",
+        "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. He leaves Tenerife in the second half of January, as soon as the trade winds allow, and heads for Martinique.",
+        "facts": [
+            {
+                "label": "Leaves",
+                "value": "Second half of January"
+            },
+            {
+                "label": "Support boat",
+                "value": "Windfall"
+            }
+        ],
+        "sections": [
+            {
+                "title": "Why the Atlantic",
+                "text": "Koen made his name on mountains: Denali, then Mont Blanc, the Matterhorn and the Eiger in nine days, and ten 6,000 m peaks in the Andes in under two months. His project 7 Summits & 7 Seas takes him from the summits to the oceans. After kiting across the English Channel, the Atlantic is the big one: nobody has crossed it on a kite yet."
+            },
+            {
+                "title": "A day on the board",
+                "text": "He kites only in daylight, zigzagging downwind around his support boat Windfall, and sleeps on board at night. Before sunrise he goes back to the exact spot where he stopped, so every mile is his own. The whole crossing could take up to two months."
+            }
+        ],
+        "footer": "Keep Race Tracker in your plugins: the day {short} leaves, his live track shows up right here."
+    }
 }

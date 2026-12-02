@@ -23,6 +23,8 @@ export const COPY_GROUPS: CopyGroup[] = [
         ['actWhole', 'Whole race'], ['actWholeSub', 'track so far'], ['actWholeBefore', 'The course'], ['actWholeBeforeSub', 'start to finish'],
         ['actAbout', 'Follow {short}', 'Button: their social media, Windy’s, and the race website'], ['actForecast', 'Forecast'], ['actForecastSub', 'Windy, right there'],
         ['close', 'Close'], ['back', 'Back'], ['windyMenu', 'Windy’s menu'],
+        ['actTeaser', 'About the race', 'Phone: the one button before an unconfirmed start with a teaser (race.json teaser)'],
+        ['teaserRoute', '{from} to {to}', 'The teaser: heading next to the route ring'],
     ] },
     { id: 'head', title: 'The top card', items: [
         ['statSpeed', 'Speed'], ['statToFinish', 'To finish'], ['statAtSea', 'At sea'], ['statSailed', 'Sailed'], ['statTime', 'Race time'],

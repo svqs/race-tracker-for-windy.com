@@ -371,18 +371,21 @@ with sync_playwright() as p:
         check(f'S21 phone {w}: the boat a step smaller than on desktop at every zoom (16, 13, 11 px wide)', hw == [16, 13, 11], (hw, z))
         ctx.close()
 
-    # S22 a draft race (data/drafts/koen) with a start window: "soon", the target day, the athlete's own wording -----
+    # S22 a draft race (data/drafts/koen) with a start window and a teaser: one page, an article, no numbers -------
     ctx, pg = open_page(b, 'draft=koen')
-    check('S22 draft: Koen\'s start window says "Soon over the Atlantic" and the day, no countdown', text(pg, '.card.status .h3') == 'Soon over the Atlantic' and 'Tenerife when the trade winds allow' in text(pg, '.card.status small') and pg.locator('.card.head .stats .big').count() == 2, (text(pg, '.card.status'), pg.locator('.card.head .stats .big').count()))
-    check('S22 draft: his own wording (race.json "words"): the route button, "the crossing"', [x.strip() for x in pg.evaluate("[...document.querySelectorAll('.act b')].map(e => e.textContent)")] == ['Find Koen', 'The route', 'Follow Koen'] and 'crossing' in text(pg, '.status-line'), pg.evaluate("[...document.querySelectorAll('.act b')].map(e => e.textContent)"))
-    check('S22 draft: "soon" tag, and Saharan dust among the layers', 'soon' in text(pg, '.tag').lower() and 'Saharan dust' in text(pg, '.watch'))
+    check('S22 draft teaser: "Soon over the Atlantic", the lead, no numbers, no countdown', text(pg, '.t-title') == 'Soon over the Atlantic' and 'first person to cross the Atlantic' in text(pg, '.t-lead') and pg.locator('.card.head .stats').count() == 0, (text(pg, '.t-title'), pg.locator('.card.head .stats').count()))
+    check('S22 draft teaser: no page buttons; "Windy athlete" under his name', pg.locator('.act').count() == 0 and text(pg, '.card.head .tagline') == 'Windy athlete', (pg.locator('.act').count(), text(pg, '.card.head .tagline')))
+    check('S22 draft teaser: the route ring (Tenerife to Martinique, his facts), two sections, the weather, who to follow', 'Tenerife to Martinique' in text(pg, '.t-route') and 'Second half of January' in text(pg, '.t-route') and pg.locator('.t-sec .t-h').count() == 3 and 'Saharan dust' in text(pg, '.t-watch') and 'he’ll cross' in text(pg, '.t-watch') and pg.locator('.t-sec .lnk').count() == 3, (text(pg, '.t-route'), pg.locator('.t-sec .t-h').count()))
+    check('S22 draft: "soon" tag', 'soon' in text(pg, '.tag').lower())
     shot(pg, 'S22-draft-koen')
     no_errors(pg, 'S22')
     ctx.close()
     ctx, pg = open_page(b, 'draft=koen', w=320, h=760, phone=True)
+    check('S22 draft phone 320: one button, its name whole', pg.locator('.mact').count() == 1 and pg.evaluate(CUT, '.mact span') == [], pg.evaluate(CUT, '.mact span'))
     pg.click('.mact >> nth=0'); pg.wait_for_timeout(700)
-    over = pg.evaluate("[...document.querySelectorAll('.mwrap .stats > div')].map(d => [...d.children].some(c => c.scrollWidth > c.clientWidth + 1))")
-    check('S22 draft phone 320: the two numbers before the start fit (half the width each)', len(over) == 2 and not any(over), over)
+    over = pg.evaluate("document.documentElement.scrollWidth > window.innerWidth + 1 || [...document.querySelectorAll('.mwrap *')].some(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1) && !e.closest('#plugin-detail, .wpf') })")
+    check('S22 draft phone 320: the teaser opens, its title in the panel\'s top bar, nothing sticks out sideways', pg.locator('.mwrap.open').count() == 1 and text(pg, '.topbar .title') == 'Soon over the Atlantic' and not over, (text(pg, '.topbar .title'), over))
+    shot(pg, 'S22-draft-koen-phone320', phone=True)
     ctx.close()
 
     # S18 phones ---------------------------------------------------------------------------------------------------

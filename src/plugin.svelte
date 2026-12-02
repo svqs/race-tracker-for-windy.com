@@ -11,9 +11,9 @@
             <span class="brand"><span class="wordmark">{ W.wordmark }</span><span class="tag" class:live={ phase === 'racing' }>{ phaseTag }</span></span>
         </div>
         <!-- one row: each button opens its page in the panel and moves the map (Find: the boat, Whole race: the race) -->
-        <div class="macts">
-            {#each NAV as [k, icon] (k)}
-                <button class="mact" class:on={ modalOpen && tab === k } disabled={ !race } on:click={ () => go(k) }><Icon name={ icon } size={ 18 } /><span>{ navLabel(k, W, phase, race) }</span></button>
+        <div class="macts" class:one={ navList.length === 1 }>
+            {#each navList as [k, icon] (k)}
+                <button class="mact" class:on={ modalOpen && tab === k } disabled={ !race } on:click={ () => go(k) }><Icon name={ icon } size={ 18 } /><span>{ teaserMode ? W.actTeaser : navLabel(k, W, phase, race) }</span></button>
             {/each}
         </div>
     </div>
@@ -24,7 +24,7 @@
 <!-- ================= HEADER ================= -->
 {#if barMode}
     <div class="topbar">
-        <span class="grow"><b class="title">{ race ? fill(W[TAB_TITLE[tab]], { short: race.athlete.short }) : W[TAB_TITLE[tab]] }</b></span>
+        <span class="grow"><b class="title">{ teaserMode ? W.soonTitle : race ? fill(W[TAB_TITLE[tab]], { short: race.athlete.short }) : W[TAB_TITLE[tab]] }</b></span>
         <button class="mclose" aria-label={ W.close } on:click={ closeModal }>✕</button>
     </div>
 {:else}
@@ -37,7 +37,7 @@
             <span class="brand grow-b"><span class="wordmark">{ W.wordmark }</span><span class="tag" class:live={ phase === 'racing' }>{ phaseTag }</span></span>
         </div>
         {#if cover}<div class="head-gap"></div>{/if}
-        {#if race && st}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } /></div>{/if}
+        {#if race && st}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode } /></div>{/if}
     </div>
 {/if}
 
@@ -52,7 +52,7 @@
         {/if}
     </div>
 {:else}
-    {#if !barMode}
+    {#if !barMode && !teaserMode}
         <!-- one row: the three pages. Find also takes the map to the boat, Whole race shows the race -->
         <div class="actions">
             {#each NAV as [k, icon] (k)}
@@ -63,9 +63,16 @@
 
     {#if tab === 'now'}
 <!-- ================= NOW ================= -->
-        {#if barMode && st}<div class="card head" class:photo={ !!cover } style={ cover ? `--rt-img: url("${cover.replace(/["\\]/g, '')}")` : '' }>{#if cover}<div class="head-gap"></div>{/if}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } /></div></div>{/if}
+        {#if barMode && st}<div class="card head" class:photo={ !!cover } style={ cover ? `--rt-img: url("${cover.replace(/["\\]/g, '')}")` : '' }>{#if cover}<div class="head-gap"></div>{/if}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode } /></div></div>{/if}
 
-        {#if phase === 'before'}
+        {#if teaserMode && race.teaser}
+            <!-- the teaser before an unconfirmed start: a short article, one page, no data yet (owner, 2 Dec) -->
+            <div class="teaser t-intro">
+                {#if race.teaser.eyebrow}<span class="t-eyebrow">{ race.teaser.eyebrow }</span>{/if}
+                {#if !barMode}<h2 class="t-title">{ W.soonTitle }</h2>{/if}
+                {#if race.teaser.lead}<p class="t-lead">{ fill(race.teaser.lead, { short: race.athlete.short }) }</p>{/if}
+            </div>
+        {:else if phase === 'before'}
             <div class="status-line wait"><i class="live-dot"></i><span>{ W.notStarted }</span></div>
             <div class="card status">
                 {#if race.start.confirmed}
@@ -91,10 +98,12 @@
             <div class="status-line wait"><i class="live-dot"></i><span>{ fill(W.noPosYet, { short: race.athlete.short }) }</span></div>
         {/if}
 
+        {#if !teaserMode}
         <Conditions
             title={ phase === 'before' || !st?.last ? W.condTitleBefore : W.condTitle }
             now={ windNow } loading={ windLoading } u={ S }
             />
+        {/if}
 
         <!-- the athlete's newest video (race.json "videos", or found by the update-track Action: data/videos.json); only when there is one -->
         {#if video && isMobile}
@@ -146,7 +155,25 @@
 
         <!-- Windy's own point forecast at the boat opens below the map (desktop: on its own, on the Wind tab). Here only
              when it isn't showing the boat: closed, or opened somewhere else -->
-        {#if !isMobile && !(pfOpen && pfOurs)}
+        {#if teaserMode && race.teaser && st}
+            <!-- the route: an empty ring with the distance, start to finish, and the teaser's facts -->
+            <div class="t-route">
+                <div class="t-ring">
+                    <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true"><circle cx="56" cy="56" r="50" fill="none" stroke="var(--rt-uLine, #4d4d4d)" stroke-width="5" /><circle cx="56" cy="6" r="4" fill="var(--rt-highlight, #d49500)" /></svg>
+                    <span class="t-ring-in"><b class="num">{ fmtDist(st.toFinish, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>
+                </div>
+                <div class="t-facts">
+                    <b>{ fill(W.teaserRoute, { from: race.start.name, to: race.finish.name }) }</b>
+                    {#each race.teaser.facts as f (f.label)}<span class="t-fact"><span>{ f.label }</span><b>{ f.value }</b></span>{/each}
+                </div>
+            </div>
+            {#each race.teaser.sections as x (x.title)}
+                <div class="teaser t-sec">
+                    <b class="t-h">{ x.title }</b>
+                    <p class="t-p">{ fill(x.text, { short: race.athlete.short }) }</p>
+                </div>
+            {/each}
+        {:else if !isMobile && !(pfOpen && pfOurs)}
             <div class="card pf">
                 <span class="pf-ic"><Icon name="weather" size={ 18 } /></span>
                 <span class="grow"><b>{ W.pfTitle }</b><small>{ pfOpen ? W.pfElsewhere : fill(W.pfClosed, { short: race.athlete.short }) }</small></span>
@@ -162,7 +189,7 @@
         {/if}
 
         <!-- Things to look out for: Windy layers, one line each; a tap switches Windy's map to it -->
-        <div class="card watch">
+        <div class="card watch" class:t-watch={ teaserMode }>
             <b>{ W.watchTitle }</b>
             <div class="wlist">
                 {#each watch as x (x.layer)}
@@ -174,7 +201,17 @@
             </div>
         </div>
 
-        {#if st?.last && phase !== 'before'}
+        {#if teaserMode}
+            <!-- the teaser ends with who to follow (there's no Follow page yet) and a quiet line -->
+            <div class="teaser t-sec">
+                <b class="t-h">{ fill(W.followWho, { short: race.athlete.short }) }</b>
+                <div class="links">
+                    {#each race.athlete.links as l (l.url)}<a class="lnk" href={ l.url } target="_blank" rel="noopener noreferrer">{ l.label || W.linkWebsite }<span aria-hidden="true">↗</span></a>{/each}
+                    {#each race.follow as f (f.name)}{#each f.links as l (l.url)}<a class="lnk" href={ l.url } target="_blank" rel="noopener noreferrer">{ f.name } { l.label }<span aria-hidden="true">↗</span></a>{/each}{/each}
+                </div>
+                {#if race.teaser?.footer}<small class="t-foot">{ fill(race.teaser.footer, { short: race.athlete.short }) }</small>{/if}
+            </div>
+        {:else if st?.last && phase !== 'before'}
             <!-- the boat's numbers, on a photo of the boat (race.json: athlete.boatPhoto), darkened so they stay readable -->
             <div class="card boatcard" class:photo={ !!boatPhoto } style={ boatPhoto ? `--rt-img: url("${boatPhoto.replace(/["\\]/g, '')}")` : '' }>
                 <b>{ W.boatTitle }</b>
@@ -195,7 +232,7 @@
                 <p class="p muted">{ fill(W.waitText, { short: race.athlete.short }) }</p>
             </div>
         {/if}
-        {#if race.officialUrl}
+        {#if race.officialUrl && !teaserMode}
             <!-- the whole fleet on the organisers' tracker: a quiet line at the very end, opens a new window (owner, 2 Nov) -->
             <a class="fleet" href={ race.officialUrl } target="_blank" rel="noopener noreferrer">{ race.officialName ? fill(W.fleetLink, { name: race.officialName }) : W.fleetLinkNoName }</a>
         {/if}
@@ -625,6 +662,10 @@
      * Whole race shows the race. Phones: the page rises in the panel and the map moves above it.
      */
     const NAV: [Tab, 'boat' | 'route' | 'person'][] = [['now', 'boat'], ['track', 'route'], ['about', 'person']];
+    /** the teaser (race.json "teaser") while the start is still a window: one page, no Track or Follow (owner, 2 Dec) */
+    $: teaserMode = !!race?.teaser && phase === 'before' && !race.start.confirmed;
+    $: navList = teaserMode ? NAV.filter(([k]) => k === 'now') : NAV;
+    $: if (teaserMode && tab !== 'now') {tab = 'now';}
     const navLabel = (k: Tab, w: Record<string, string>, ph: string, r: RaceInfo | null): string =>
         k === 'now' ? fill(w.actFind, { short: r?.athlete.short ?? '' })
             : k === 'track' ? (ph === 'before' ? w.actWholeBefore : w.actWhole)

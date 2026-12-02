@@ -42,6 +42,8 @@
     .mbar { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
     .mrow { display: flex; align-items: center; gap: 10px; min-height: 30px; .wordmark { font-size: 20px; } }
     .macts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    /* the teaser has one page: its one button takes the whole row */
+    .macts.one { grid-template-columns: 1fr; }
     .mact { height: 40px; padding: 0 6px; border-radius: 999px; border: 1px solid var(--rt-actLine, #5a5a5a); background: var(--rt-actBg, #3c3c3c); color: var(--rt-actText, #f8f8f8) !important; display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12.5px !important; font-weight: 600;
         span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } &:disabled { opacity: 0.6; }
         &.on { background: var(--rt-highlight, #d49500); border-color: var(--rt-highlight, #d49500); color: #fff !important; } }
@@ -211,6 +213,33 @@
         .wstate { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 11px; border-radius: 999px; border: 1px solid var(--rt-chipLine, #5a5a5a);
             font-size: 12px; font-weight: 600; color: var(--rt-chipText, #f8f8f8); white-space: nowrap; }
         .witem.on .wstate { border-color: @orange; color: @orange; } }
+    /* the teaser before an unconfirmed start (race.json "teaser", owner 2 Dec): an article, flat sections, no boxes
+       except the route; titles in Windy's light orange */
+    .teaser { display: flex; flex-direction: column; gap: 10px; padding: 0 2px; }
+    .t-intro { padding-top: 2px; }
+    .t-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rt-highlightLight, #ffe3a1); }
+    .t-title { margin: 0; font-size: 26px; font-weight: 400; line-height: 1.18; color: @text; }
+    .t-lead { margin: 0; font-size: 15px; line-height: 1.55; color: @text; }
+    .t-sec { padding-top: 16px; border-top: 1px solid @line; }
+    .t-h { font-size: 15px; font-weight: 500; color: var(--rt-highlightLight, #ffe3a1); }
+    .t-p { margin: 0; font-size: 14px; line-height: 1.6; color: #e5e5e5; }
+    .t-foot { color: @sub; font-size: 12.5px; line-height: 1.45; }
+    .t-route { display: flex; align-items: center; gap: 16px; padding: 14px; border-radius: 14px; border: 1px solid @line; background: linear-gradient(180deg, #444444, #363636); }
+    .t-ring { position: relative; width: 112px; height: 112px; flex: none;
+        svg { position: absolute; inset: 0; width: 100%; height: 100%; } }
+    @media (max-width: 379px) { .t-route { gap: 12px; padding: 12px; } .t-ring { width: 92px; height: 92px; } .t-ring-in b { font-size: 22px; } }
+    .t-ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+        b { font-size: 26px; font-weight: 300; line-height: 1.1; }
+        small { font-size: 11.5px; color: @sub; } }
+    .t-facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px;
+        > b { font-size: 14px; font-weight: 500; } }
+    .t-fact { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px;
+        span { color: @sub; }
+        b { font-weight: 500; text-align: right; } }
+    /* Things to look out for in the teaser: no box, no lines between the rows */
+    .watch.t-watch { background: transparent; border: 0; border-top: 1px solid @line; border-radius: 0; padding: 16px 2px 4px; gap: 6px;
+        > b { font-size: 15px; font-weight: 500; color: var(--rt-highlightLight, #ffe3a1); }
+        .witem { border-top: 0; padding: 7px 6px; } }
     /* Windy's point forecast, open below the map (or not) */
     .pf { flex-direction: row; align-items: center; gap: 12px; padding: 12px 14px;
         .grow { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1; }

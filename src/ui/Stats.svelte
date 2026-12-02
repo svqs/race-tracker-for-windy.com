@@ -3,9 +3,11 @@
     {@html avatarHtml(race.athlete.name, photo, 'panel')}
     <span class="who-t">
         <b class="name"><span class="nm">{ race.athlete.name }</span>{@html flagHtml(race.athlete.flag, 13)}{#if rank}{#if race.officialUrl}<a class="rank" href={ race.officialUrl } target="_blank" rel="noopener noreferrer" title={ fill($words.rankTitle, rank) }>{ fill($words.rank, rank) }</a>{:else}<span class="rank" title={ fill($words.rankTitle, rank) }>{ fill($words.rank, rank) }</span>{/if}{/if}</b>
+        {#if race.athlete.tagline}<span class="tagline">{ race.athlete.tagline }</span>{/if}
         <small>{ [race.athlete.boat, race.athlete.boatName, race.race.short].filter(Boolean).join(' · ') }</small>
     </span>
 </div>
+{#if numbers}
 <div class="stats" class:two={ st.phase === 'before' && !race.start.confirmed }>
     {#if st.phase === 'before' && !race.start.confirmed}
         <!-- a start window, not a fixed time: the target day, no countdown -->
@@ -25,6 +27,7 @@
         <div><span class="lbl">{ $words.statAverage }</span><span class="big num">{ fmtSpeed(st.average, u.wind) } <small>{ windLabel(speedUnit(u.wind)) }</small></span></div>
     {/if}
 </div>
+{/if}
 
 <script lang="ts">
     import { words, fill, nth } from '../lib/copy';
@@ -39,6 +42,8 @@
     export let photo = '';
     export let countdown = '';
     export let startClock = '';
+    /** false: just who it is (the teaser before an unconfirmed start has no numbers) */
+    export let numbers = true;
 
     /** the rank in the class, only while racing (the organisers' report, data/ranking.json) */
     $: rank = race.ranking && st.phase === 'racing' ? { nth: nth(race.ranking.rank), of: race.ranking.of, class: race.ranking.class || race.athlete.boat } : null;
@@ -61,6 +66,8 @@
     a.rank { cursor: pointer; transition: background 0.15s ease, border-color 0.15s ease;
         &:hover, &:focus-visible { background: var(--rt-rankLine); border-color: var(--rt-rankText); color: #fff; } }
     small { color: var(--rt-uSub, #b0b0b0); font-size: 12px; }
+    /* "Windy athlete" (race.json athlete.tagline), right under the name */
+    .tagline { font-size: 12.5px; font-weight: 500; color: var(--rt-uText, #f8f8f8); opacity: 0.92; margin-top: -2px; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; } }
     /* before a start window there are two numbers (the day, the distance): half the width each */
     .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

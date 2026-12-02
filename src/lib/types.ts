@@ -28,6 +28,8 @@ export interface RaceInfo {
         boatPhoto: string;
         /** a few words about them (About tab) */
         about: string;
+        /** one short line under the name, e.g. "Windy athlete"; '' = none */
+        tagline: string;
         /** their website and social media */
         links: Link[];
     };
@@ -69,6 +71,25 @@ export interface RaceInfo {
     officialName: string;
     /** the athlete's rank in their class from the organisers' tracker (data/ranking.json, update-track); null = none yet */
     ranking: Ranking | null;
+    /**
+     * race.json "teaser": a short article shown instead of the Now page while the start is still a window
+     * (start.confirmed false), with no other pages: "Soon over the Atlantic" (owner, 2 Dec). null = no teaser
+     */
+    teaser: Teaser | null;
+}
+
+/** the teaser before an unconfirmed start (race.json "teaser") */
+export interface Teaser {
+    /** a small line above the title ("Coming in January") */
+    eyebrow: string;
+    /** the first paragraph; {short} is the athlete */
+    lead: string;
+    /** rows next to the route ring ({ "label": "Leaves", "value": "Second half of January" }); the distance comes first by itself */
+    facts: { label: string; value: string }[];
+    /** short sections with a title ("Why the Atlantic") */
+    sections: { title: string; text: string }[];
+    /** a quiet last line ("Keep Race Tracker in your plugins…") */
+    footer: string;
 }
 
 /** data/ranking.json: rank in the class in the organisers' latest report (about hourly) */

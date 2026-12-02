@@ -162,6 +162,26 @@ official race tracker without the organiser's permission.
 target day, and a card with `soonTitle` / `soonText` (change them in `words`). Once the athlete has really left, set the
 real `time` and `"confirmed": true` (or remove `confirmed`).
 
+## A teaser before the start (1.2.11)
+
+While the start isn't confirmed, an optional `"teaser"` turns the panel into one short article instead of the usual
+pages (no Track or Follow page, no numbers in the top card; phones get one button, `actTeaser`):
+
+```json
+"teaser": {
+    "eyebrow": "Coming in January",
+    "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. …",
+    "facts": [{ "label": "Leaves", "value": "Second half of January" }, { "label": "Support boat", "value": "Windfall" }],
+    "sections": [{ "title": "Why the Atlantic", "text": "…" }, { "title": "A day on the board", "text": "…" }],
+    "footer": "Keep Race Tracker in your plugins: the day {short} leaves, his live track shows up right here."
+}
+```
+
+The page: the eyebrow, `soonTitle`, the lead, the newest video (if there is one), a ring with the distance start to
+finish and the `facts` next to it, the `sections`, "Things to look out for" (`watchTitle` in `words` renames it), then
+the athlete's links and `follow`'s, and the footer. It disappears by itself once `start.confirmed` is true.
+`athlete.tagline` ("Windy athlete") is one short line under the name, on every page.
+
 ## Wording for one athlete
 
 `"words": { "actWhole": "Whole route", "soonTitle": "Soon over the Atlantic", … }` changes any phrase in
@@ -182,4 +202,5 @@ the sandbox shows it with `?draft=<name>` (e.g. http://localhost:8765/harness/in
 3. Set the new feed in the repository's Actions variables.
 4. Change the plugin's `title` and `description` in `src/pluginConfig.ts`, bump the version and publish.
    Only the title in Windy's plugin list needs a new version; the plugin reads everything else from `race.json`.
-   (A plugin that knows `start.confirmed` and `words`, 1.2.10 or later, must be published before a race that uses them.)
+   (A plugin that knows `start.confirmed` and `words`, 1.2.10 or later, must be published before a race that uses them;
+   `teaser` and `athlete.tagline` need 1.2.11.)

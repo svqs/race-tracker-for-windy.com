@@ -48,6 +48,7 @@ export function readRace(value: unknown): RaceInfo | null {
             flag: /^[A-Za-z]{2}$/.test(str(a?.flag, 10)) ? str(a?.flag, 2).toUpperCase() : '', photo: safePhoto(a?.photo), background: safePhoto(a?.background), cover: safePhoto(a?.cover), boatPhoto: safePhoto(a?.boatPhoto),
             // "about" at the top of the file is the athlete's (the first race.json had it there)
             about: str(a?.about, 1200) || str(o.about, 1200), links: readLinks(a?.links, a?.url),
+            tagline: str(a?.tagline, 40),
         },
         race: { name: str(r?.name, 120), short: str(r?.short, 60) || str(r?.name, 60), url: safeUrl(r?.url), about: str(r?.about, 1200), links: readLinks(r?.links, r?.url) },
         start: { ...start, time: startTime, confirmed: rec(o.start)?.confirmed !== false },
@@ -71,7 +72,23 @@ export function readRace(value: unknown): RaceInfo | null {
         officialUrl: safeUrl(rec(o.official)?.url),
         officialName: str(rec(o.official)?.name, 60),
         ranking: null,
+        teaser: readTeaser(o.teaser),
     };
+}
+
+/** race.json "teaser" (see Teaser in types.ts); anything odd is dropped, nothing at all: null */
+export function readTeaser(v: unknown): RaceInfo['teaser'] {
+    const t = rec(v);
+    if (!t) {return null;}
+    const list = (x: unknown, n: number) => (Array.isArray(x) ? x : []).slice(0, n).map(rec).filter((y): y is Record<string, unknown> => !!y);
+    const teaser = {
+        eyebrow: str(t.eyebrow, 60),
+        lead: str(t.lead, 600),
+        facts: list(t.facts, 4).map(f => ({ label: str(f.label, 30), value: str(f.value, 40) })).filter(f => f.label && f.value),
+        sections: list(t.sections, 6).map(x => ({ title: str(x.title, 60), text: str(x.text, 900) })).filter(x => x.title && x.text),
+        footer: str(t.footer, 200),
+    };
+    return teaser.lead || teaser.sections.length ? teaser : null;
 }
 
 /** the 11-character id of a YouTube video, from any of its usual links (or the id itself) */

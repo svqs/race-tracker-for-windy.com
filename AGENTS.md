@@ -71,6 +71,11 @@ lists every test scenario and the checks to do by hand in real Windy.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".
+- **The teaser** (owner, 2 Dec; 1.2.11): race.json `teaser` while the start isn't confirmed: one short article instead of
+  the pages (eyebrow, `soonTitle`, lead, video, a route ring with the distance and `facts`, `sections`, the weather list
+  without boxes, who to follow, a footer); no page buttons, no numbers in the top card; phones get one button
+  (`actTeaser`). `athlete.tagline` ("Windy athlete") sits under the name. Koen's draft has it. Design for the live version
+  (Dashboard B) is in the Koen canvas artifact, not built yet.
 - **A start window** (race.json `start.confirmed: false`): no countdown; "Leaves around" the target day and the
   distance in the top bar, and a card titled `soonTitle` ("Soon over the Atlantic" for Koen) with `soonText`; it stays
   before the start, whatever the time or positions, until race.json says `confirmed` (with the real time).

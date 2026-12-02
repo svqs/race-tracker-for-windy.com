@@ -256,6 +256,21 @@ await scenario('D31 race.json "words": only copy.ts\'s keys, plain short text; S
     assert.ok(L.isLayer('dustsm'));
     assert.equal(L.readRace({ ...race, watch: [{ layer: 'dustsm', text: 'Dust' }] }).watch.length, 1);
 });
+await scenario('D32 race.json "teaser" and athlete.tagline: an article before an unconfirmed start; anything odd is dropped', async () => {
+    const r = L.readRace({ ...race, athlete: { ...race.athlete, tagline: ' Windy athlete ' }, teaser: {
+        eyebrow: 'Coming in January', lead: 'Koen leaves Tenerife.', footer: 'Keep it.',
+        facts: [{ label: 'Leaves', value: 'Second half of January' }, { label: '', value: 'x' }, 'nope'],
+        sections: [{ title: 'Why the Atlantic', text: 'Nobody has.' }, { title: 'No text' }],
+    } });
+    assert.equal(r.athlete.tagline, 'Windy athlete');
+    assert.deepEqual(r.teaser.facts, [{ label: 'Leaves', value: 'Second half of January' }]);
+    assert.deepEqual(r.teaser.sections, [{ title: 'Why the Atlantic', text: 'Nobody has.' }]);
+    assert.equal(r.teaser.eyebrow, 'Coming in January');
+    assert.equal(L.readRace(race).teaser, null, 'no teaser');
+    assert.equal(L.readRace(race).athlete.tagline, '');
+    assert.equal(L.readRace({ ...race, teaser: { eyebrow: 'Only this' } }).teaser, null, 'no lead and no sections: no teaser');
+    assert.equal(L.readRace({ ...race, teaser: 'text' }).teaser, null);
+});
 await scenario('D24 finished / retired: no live speed, the race time', async () => {
     for (const status of ['finished', 'retired']) {
         const st = L.raceState({ ...R, status, endTime: START + 4 * H }, T, NOW);

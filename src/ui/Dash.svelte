@@ -1,0 +1,459 @@
+<!--
+    The live dashboard (race.json "layout": "dashboard"; Koen, owner's design "Dashboard B", 2 Dec): one card split by thin
+    lines. The route (a ring: how far along), wind / gusts / waves, the last 7 days (a circle a day, bigger the further),
+    today and time on the kite. A tap opens a tile right where it is, the rest move down; ˄ closes it.
+-->
+<div class="dash">
+    <!-- the route: ring, from / to, sailed, to go, halfway -->
+    <button class="route" on:click={ () => toggle('route') } aria-expanded={ open === 'route' }>
+        <span class="ring">
+            <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
+                <circle cx="56" cy="56" r="50" fill="none" stroke="var(--rt-uLine, #4d4d4d)" stroke-width="5" />
+                {#if progress > 0}<path d={ arc(progress) } fill="none" stroke="var(--rt-highlight, #d49500)" stroke-width="5" stroke-linecap="round" />{/if}
+            </svg>
+            <span class="ring-in"><b class="num">{ fmtDist(st.sailed, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>
+        </span>
+        <span class="facts">
+            <span class="fh">{ fill(W.dashRoute, { from: race.start.name, to: race.finish.name }) }<Chev on={ open === 'route' } /></span>
+            <span class="fact"><span>{ W.dashSailed }</span><b>{ fmtDist(st.sailed, S.dist) } { distLabel(S.dist) }</b></span>
+            <span class="fact"><span>{ W.dashToGo }</span><b>{ fmtDist(st.toFinish, S.dist) } { distLabel(S.dist) }</b></span>
+            <span class="fact"><span>{ W.dashHalfway }</span><b>{ halfway }</b></span>
+        </span>
+    </button>
+    {#if open === 'route'}
+        <div class="more">
+            <!-- a minimal timeline: what's done and what's left; drag him back through the days (the map follows) -->
+            <div class="tl">
+                <span class="tl-a">{ race.start.name }</span>
+                <span class="tl-b">{ race.finish.name }</span>
+                <span class="tl-base"></span>
+                <span class="tl-done" style="width: { progress * 100 }%"></span>
+                {#if scrub < days.length}<span class="tl-dim" style="left: { dayPos(scrub) * 100 }%; width: { (progress - dayPos(scrub)) * 100 }%"></span>{/if}
+                <button class="tl-now" class:past={ scrub < days.length } style="left: { progress * 100 }%" on:click={ () => setScrub(days.length) }>{ W.dashNow }</button>
+                <span class="tl-handle" style="left: { dayPos(scrub) * 100 }%"></span>
+                {#if days.length > 1}
+                    <input type="range" min="1" max={ days.length } step="1" value={ scrub } on:input={ e => setScrub(Number(e.currentTarget.value)) }
+                        aria-label={ W.dashDrag } style="width: calc({ progress * 100 }% + 16px)" />
+                {/if}
+            </div>
+            <div class="sd" class:past={ scrub < days.length }>
+                <span class="sd-h">
+                    <b>{ scrub < days.length ? fill(W.dashDayNW, { n: scrub, weekday: weekday(sel?.last ?? 0, sel?.end.lon ?? 0) }) : fill(W.dashTodayN, { n: scrub }) }</b>
+                    {#if scrub < days.length}<button class="pill" on:click={ () => setScrub(days.length) }>{ W.dashBack }</button>{/if}
+                </span>
+                <span class="three">
+                    <span><small>{ W.dashKited }</small><b>{ fmtDist(sel?.km ?? 0, S.dist) } <small>{ distLabel(S.dist) }</small></b></span>
+                    <span><small>{ W.dashKite }</small><b>{ dur(sel?.moving ?? 0) }</b></span>
+                    <span><small>{ W.dashAvgSpeed }</small><b>{ sel && sel.moving ? fmtSpeed((sel.km * 1000) / (sel.moving / 1000), S.wind) : '–' } <small>{ windLabel(speedUnit(S.wind)) }</small></b></span>
+                </span>
+                {#if sel}<small class="sub">{ fmtPosition(sel.end.lat, sel.end.lon) } · { fill(W.dashSailed, {}) } { fmtDist(cum[scrub - 1] ?? 0, S.dist) } { distLabel(S.dist) }</small>{/if}
+            </div>
+            <div class="rows">
+                <span><span>{ W.dashAtSea }</span><b>{ fill(W.dashDaysN, { n: days.length }) }</b></span>
+                <span><span>{ W.dashAverage }</span><b>{ avgKm ? fill(W.dashPerDay, { n: fmtDist(avgKm, S.dist), unit: distLabel(S.dist) }) : '–' }</b></span>
+                <span><span>{ W.dashArrival }</span><b>{ arrival }</b></span>
+            </div>
+        </div>
+    {/if}
+
+    <!-- wind, gusts, waves: three tiles; one opens to the models' forecast (Windy's comparison) -->
+    {#if open === 'wind' || open === 'gust' || open === 'waves'}
+        <div class="more cond">
+            <span class="ch">
+                <span class="tabs">
+                    {#each CONDS as c (c)}<button class="tab" class:on={ open === c } on:click={ () => { open = c; cur = null; } }>{ condLabel(c) }</button>{/each}
+                </span>
+                <button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button>
+            </span>
+            <span class="big">
+                <span class="bv"><b>{ headValue }</b><small>{ condUnit(open) }</small><span class="avgtag"><i></i>{ W.dashAvgLine }</span></span>
+                <span class="bt"><b class:past={ cur !== null }>{ cur !== null && chart ? when(chart.ts[cur]) : W.dashNow }</b>{#if spread}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
+            </span>
+            <span class="pick">
+                <span class="sel">{ fill(W.dashModels, { n: chartLines.length }) }</span>
+                <button class="sel" on:click={ () => { span = span === 5 ? 10 : 5; } }>{ fill(W.dashDaysPick, { n: span }) }<Chev down /></button>
+            </span>
+            {#if chart && chartLines.length}
+                <ModelChart { W } ts={ chart.ts } models={ chartLines } label={ condLabel(open) } unit={ condUnit(open) } digits={ open === 'waves' ? 1 : 0 }
+                    lat={ here.lat } lon={ here.lon } { cur } on:cursor={ e => (cur = e.detail) } />
+            {:else}
+                <small class="sub">{ chartLoading ? '…' : W.dashForecastNone }</small>
+            {/if}
+        </div>
+    {:else}
+        <div class="grid3">
+            {#each CONDS as c (c)}
+                <button class="tile" on:click={ () => toggle(c) }>
+                    <span class="tl1">{ condLabel(c) }<Chev /></span>
+                    <span class="tv"><b>{ condNow(c) }</b><small>{ condUnit(c) }</small></span>
+                </button>
+            {/each}
+        </div>
+    {/if}
+
+    <!-- the last 7 days: a circle a day, bigger the further he got; the best day orange, today white -->
+    {#if open === 'week'}
+        <div class="more">
+            <span class="ch"><small>{ W.dashWeek }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="week big7">
+                {#each week as d (d.n)}
+                    <span class="wd"><small class:today={ d.today }>{ fmtDist(d.km, S.dist) }</small><span class="slot" style="height: 30px"><i style="width: { d.big }px; height: { d.big }px; background: { d.color }"></i></span><small class:today={ d.today }>{ d.label }</small><small class="h">{ dur(d.moving) }</small></span>
+                {/each}
+            </span>
+            <span class="three line">
+                <span><small>{ W.dashAverage }</small><b>{ avgKm ? fmtDist(avgKm, S.dist) : '–' } <small>{ distLabel(S.dist) }</small></b></span>
+                <span><small>{ W.dashBest }</small><b>{ best ? fmtDist(best.km, S.dist) : '–' } <small>{ best ? weekday(best.last, best.end.lon) : '' }</small></b></span>
+                <span><small>{ W.dashCalmest }</small><b>{ calm ? fmtDist(calm.km, S.dist) : '–' } <small>{ calm ? weekday(calm.last, calm.end.lon) : '' }</small></b></span>
+            </span>
+        </div>
+    {:else}
+        <button class="weekc" on:click={ () => toggle('week') }>
+            <span class="tl1">{ W.dashWeek }<Chev /></span>
+            <span class="week">
+                {#each week as d (d.n)}
+                    <span class="wd"><small class:today={ d.today }>{ fmtDist(d.km, S.dist) }</small><span class="slot" style="height: 18px"><i style="width: { d.small }px; height: { d.small }px; background: { d.color }"></i></span><small class:today={ d.today }>{ d.label }</small></span>
+                {/each}
+            </span>
+        </button>
+    {/if}
+
+    <!-- today and time on the kite -->
+    {#if open === 'today' && today}
+        <div class="more">
+            <span class="ch"><small>{ fill(W.dashTodayN, { n: today.n }) }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="big"><span class="bv"><b>{ fmtDist(today.km, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>{#if vsAvg}<span class="good" class:low={ below }>{ vsAvg }</span>{/if}</span>
+            <small class="lbl">{ W.dashHours }</small>
+            <span class="hours">
+                {#each todayHours as h (h.h)}<span class="hb"><small>{ fmtDist(h.km, S.dist) }</small><i style="height: { h.px }px" class:last={ h.last }></i><small>{ String(h.h).padStart(2, '0') }</small></span>{/each}
+            </span>
+            <span class="rows">
+                {#if today.stretches[0]}<span><span>{ W.dashStarted }</span><b>{ hhmm(today.stretches[0].from, today.end.lon) }</b></span>{/if}
+                <span><span>{ W.dashTop }</span><b>{ fmtSpeed(today.top, S.wind) } { windLabel(speedUnit(S.wind)) }</b></span>
+                <span><span>{ W.dashAvgSpeed }</span><b>{ today.moving ? fmtSpeed((today.km * 1000) / (today.moving / 1000), S.wind) : '–' } { windLabel(speedUnit(S.wind)) }</b></span>
+                {#if st.course !== null}<span><span>{ W.dashCourse }</span><b>{ dirName(st.course) } { Math.round(st.course) }°</b></span>{/if}
+            </span>
+        </div>
+    {:else if open === 'kite' && today}
+        <div class="more">
+            <span class="ch"><small>{ W.dashKite }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="big"><span class="bv"><b>{ dur(today.moving) }</b></span><span class="warm">{ sunsetText }</span></span>
+            <small class="lbl">{ W.dashDaylight }</small>
+            {#if light}
+                <span class="dl">
+                    <span class="dl-base"></span>
+                    {#each light.parts as p, i (i)}<span class="dl-on" style="left: { p.x }%; width: { p.w }%"></span>{/each}
+                    {#if light.now !== null}<span class="dl-now" style="left: { light.now }%"></span><small class="dl-nowl" style="left: { light.now }%">{ W.dashNow }</small>{/if}
+                    <small class="dl-a">{ fill(W.dashSunrise, { time: hhmm(light.rise, today.end.lon) }) }</small>
+                    <small class="dl-b">{ fill(W.dashSunsetAt, { time: hhmm(light.set, today.end.lon) }) }</small>
+                </span>
+            {/if}
+            <span class="rows">
+                {#each today.stretches as s, i (s.from)}
+                    {#if i > 0}<span><span>{ W.dashBreak }</span><b>{ dur(s.from - today.stretches[i - 1].to) }</b></span>{/if}
+                    <span><span>{ W.dashStretch }</span><b>{ hhmm(s.from, today.end.lon) } – { s.to >= today.last && st.age !== null && st.age < 30 * 60e3 ? W.dashNow : hhmm(s.to, today.end.lon) }</b></span>
+                {/each}
+            </span>
+        </div>
+    {/if}
+    {#if today}
+        <div class="grid2" class:one={ open === 'today' || open === 'kite' }>
+            {#if open !== 'today'}
+                <button class="tile" on:click={ () => toggle('today') }>
+                    <span class="tl1">{ W.dashToday }<Chev /></span>
+                    <span class="tv"><b>{ fmtDist(today.km, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>
+                    {#if vsAvg}<small class="good-t" class:low={ below }>{ vsAvg }</small>{/if}
+                </button>
+            {/if}
+            {#if open !== 'kite'}
+                <button class="tile" on:click={ () => toggle('kite') }>
+                    <span class="tl1">{ W.dashKite }<Chev /></span>
+                    <span class="tv"><b>{ dur(today.moving) }</b></span>
+                    <small class="warm-t">{ sunsetText }</small>
+                </button>
+            {/if}
+        </div>
+    {/if}
+</div>
+
+<script lang="ts">
+    import { createEventDispatcher } from 'svelte';
+    import { fill } from '../lib/copy';
+    import { crossingDays, averageDayKm, sunTime, whenName } from '../lib/days';
+    import { sunTimes } from '../lib/sun';
+    import { modelsAt } from '../lib/forecast';
+    import { dirName, fmtPosition } from '../lib/geo';
+    import { fmtDist, distLabel, fmtSpeed, windLabel, speedUnit, toWind } from '../lib/units';
+    import ModelChart from './ModelChart.svelte';
+    import Chev from './Chev.svelte';
+    import type { RaceInfo, TrackPoint, Hour, Settings } from '../lib/types';
+    import type { RaceState } from '../lib/race';
+    import type { Models, ModelLine } from '../lib/forecast';
+
+    export let race: RaceInfo;
+    export let st: RaceState;
+    /** the race's positions (from the start) */
+    export let points: TrackPoint[] = [];
+    export let S: Settings;
+    export let W: Record<string, string>;
+    export let windNow: Hour | null = null;
+    export let here: { lat: number; lon: number };
+    export let now = Date.now();
+
+    type Open = null | 'route' | 'wind' | 'gust' | 'waves' | 'week' | 'today' | 'kite';
+    const CONDS: ('wind' | 'gust' | 'waves')[] = ['wind', 'gust', 'waves'];
+    const dispatch = createEventDispatcher<{ pick: { p: TrackPoint; label: string } | null }>();
+    let open: Open = null;
+    function toggle(k: Exclude<Open, null>) {
+        open = open === k ? null : k;
+        cur = null;
+        if (open !== 'route' && scrub < days.length) {setScrub(days.length);}
+    }
+
+    /* ---------- days ---------- */
+    $: days = crossingDays(points, race.start.time, now);
+    $: today = days[days.length - 1] ?? null;
+    $: avgKm = averageDayKm(days);
+    $: cum = days.reduce<number[]>((a, d) => [...a, (a[a.length - 1] ?? 0) + d.km], []);
+    $: total = st.sailed + (st.toFinish ?? 0);
+    $: progress = total > 0 ? Math.min(1, st.sailed / total) : 0;
+    const dayPos = (n: number): number => (total > 0 ? Math.min(progress, (cum[n - 1] ?? 0) / total) : 0);
+    $: halfway = (() => {
+        const left = total / 2 - st.sailed;
+        if (left <= 0) {return W.dashPassed;}
+        return avgKm ? fill(W.dashInDays, { n: Math.max(1, Math.ceil(left / avgKm)) }) : '–';
+    })();
+    $: arrival = avgKm && st.toFinish ? fill(W.dashInDays, { n: Math.max(1, Math.ceil(st.toFinish / avgKm)) }) : '–';
+    $: below = !!today && !!avgKm && today.km < avgKm;
+    $: vsAvg = today && avgKm && days.length > 1 ? (() => {
+        const d = today.km - avgKm;
+        return fill(W.dashVsAvg, { sign: d >= 0 ? '+' : '−', n: fmtDist(Math.abs(d), S.dist), unit: distLabel(S.dist) });
+    })() : '';
+
+    // the timeline: which day is picked (the last = today); the map shows where that day ended
+    let scrub = 0;
+    $: if (scrub === 0 || scrub > days.length) {scrub = days.length;}
+    $: sel = days[scrub - 1] ?? null;
+    function setScrub(n: number) {
+        scrub = Math.max(1, Math.min(days.length, n));
+        const d = days[scrub - 1];
+        dispatch('pick', d && scrub < days.length ? { p: d.end, label: fill(W.dashDayN, { n: d.n }) } : null);
+    }
+
+    // the last 7 days: circles sized from the calmest to the best day
+    $: last7 = days.slice(-7);
+    $: kms = last7.map(d => d.km);
+    // best and calmest: whole days only (today isn't over), days with no positions left out
+    $: past7 = last7.slice(0, -1).filter(d => d.km > 0);
+    $: best = past7.length ? past7.reduce((a, d) => (d.km > a.km ? d : a)) : null;
+    $: calm = past7.length > 1 ? past7.reduce((a, d) => (d.km < a.km ? d : a)) : null;
+    $: week = last7.map((d, i) => {
+        const lo = Math.min(...kms);
+        const hi = Math.max(...kms);
+        const f = hi > lo ? (d.km - lo) / (hi - lo) : 0.8;
+        const isToday = i === last7.length - 1;
+        return {
+            n: d.n, km: d.km, moving: d.moving, today: isToday,
+            label: isToday ? W.dashToday : weekday(d.last, d.end.lon),
+            small: Math.round(6 + f * 12), big: Math.round(10 + f * 20),
+            color: d === best && !isToday ? 'var(--rt-highlight, #d49500)' : isToday ? 'var(--rt-uText, #f8f8f8)' : 'var(--rt-uOutline, #5a5a5a)',
+        };
+    });
+
+    // today hour by hour (sun time where he is), from the first hour he moved to the last
+    $: todayHours = (() => {
+        if (!today) {return [];}
+        const hs = today.hours.map((km, h) => ({ h, km })).filter(x => x.km > 0.05);
+        if (!hs.length) {return [];}
+        const a = hs[0].h;
+        const b = hs[hs.length - 1].h;
+        const max = Math.max(...hs.map(x => x.km));
+        return today.hours.slice(a, b + 1).map((km, i) => ({ h: a + i, km, px: Math.max(2, Math.round((km / max) * 46)), last: a + i === b }));
+    })();
+
+    // daylight today and the stretches on the kite, as parts of sunrise → sunset
+    $: light = today ? (() => {
+        const s = sunTimes(today.end.lat, today.end.lon, today.last);
+        if (!s) {return null;}
+        const dayLen = s.set - s.rise;
+        const pct = (t: number) => Math.max(0, Math.min(100, ((t - s.rise) / dayLen) * 100));
+        return {
+            rise: s.rise, set: s.set,
+            parts: today.stretches.map(x => ({ x: pct(x.from), w: Math.max(0.5, pct(x.to) - pct(x.from)) })),
+            now: now >= s.rise && now <= s.set ? pct(now) : null,
+        };
+    })() : null;
+    $: sunsetText = (() => {
+        const s = sunTimes(here.lat, here.lon, now);
+        if (!s) {return '';}
+        return now < s.set ? fill(W.dashSunset, { time: dur(s.set - now) }) : W.dashDark;
+    })();
+
+    /* ---------- conditions and the models' forecast ---------- */
+    const condLabel = (c: string): string => (c === 'wind' ? W.dashWind : c === 'gust' ? W.dashGusts : W.dashWaves);
+    const condUnit = (c: string | null): string => (c === 'waves' ? (S.height === 'ft' ? 'ft' : 'm') : windLabel(speedUnit(S.wind)));
+    const height = (m: number): number => (S.height === 'ft' ? m * 3.28084 : m);
+    const condNow = (c: string): string => {
+        const v = c === 'wind' ? windNow?.wind : c === 'gust' ? windNow?.gust : windNow?.waves;
+        if (v === null || v === undefined) {return '–';}
+        return c === 'waves' ? height(v).toFixed(1) : String(Math.round(toWind(v, speedUnit(S.wind))));
+    };
+    let span: 5 | 10 = 5;
+    let cur: number | null = null;
+    let models: Models | null = null;
+    let chartLoading = false;
+    let modelsKey = '';
+    $: if ((open === 'wind' || open === 'gust' || open === 'waves') && here) {loadModels(here.lat, here.lon, span);}
+    async function loadModels(lat: number, lon: number, d: number) {
+        const key = `${lat.toFixed(2)},${lon.toFixed(2)},${d},${Math.floor(Date.now() / 1200e3)}`;
+        if (key === modelsKey) {return;}
+        modelsKey = key;
+        chartLoading = true;
+        const m = await modelsAt(lat, lon, Date.now(), d * 24, 3);
+        if (modelsKey !== key) {return;}
+        models = m;
+        chartLoading = false;
+    }
+    $: chart = models;
+    $: chartLines = !chart || !open ? [] : (open === 'waves' ? chart.waves : open === 'gust' ? chart.gust : chart.wind).map((l: ModelLine) => ({
+        ...l, values: l.values.map(v => (v === null ? null : open === 'waves' ? height(v) : toWind(v, speedUnit(S.wind)))),
+    }));
+    $: avgAt = (i: number): number | null => {
+        const v = chartLines.map(l => l.values[i]).filter((x): x is number => x !== null);
+        return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
+    $: headValue = (() => {
+        const v = chart ? avgAt(cur ?? 0) : null;
+        if (v === null) {return condNow(open ?? 'wind');}
+        return open === 'waves' ? v.toFixed(1) : String(Math.round(v));
+    })();
+    $: spread = (() => {
+        const v = chartLines.map(l => l.values[cur ?? 0]).filter((x): x is number => x !== null);
+        if (v.length < 2) {return '';}
+        const d = Math.max(...v) - Math.min(...v);
+        return open === 'waves' ? `${d.toFixed(1)} ${condUnit(open)}` : `${Math.max(1, Math.round(d))} ${condUnit(open)}`;
+    })();
+
+    /* ---------- little helpers ---------- */
+    function arc(f: number): string {
+        const a = 2 * Math.PI * Math.min(0.999, f);
+        const x = 56 + 50 * Math.sin(a);
+        const y = 56 - 50 * Math.cos(a);
+        return `M 56 6 A 50 50 0 ${f > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}`;
+    }
+    function dur(ms: number): string {
+        const m = Math.round(ms / 60e3);
+        return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+    }
+    /** a time where he is (sun time), e.g. 07:40 */
+    const hhmm = (t: number, lon: number): string => new Date(sunTime(t, lon)).toISOString().slice(11, 16);
+    const weekday = (t: number, lon: number): string => new Date(sunTime(t, lon)).toLocaleDateString(undefined, { weekday: 'short', timeZone: 'UTC' });
+    const when = (t: number): string => whenName(sunTime(t, here.lon));
+</script>
+
+<style>
+    .dash { border-radius: 14px; border: 1px solid var(--rt-uLine, #4d4d4d); background: linear-gradient(180deg, #444444, #363636); overflow: hidden; display: flex; flex-direction: column; }
+    button { background: transparent; border: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
+    .route { display: flex; align-items: center; gap: 16px; padding: 14px; }
+    .ring { position: relative; width: 112px; height: 112px; flex: none; }
+    .ring svg { position: absolute; inset: 0; }
+    .ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+    .ring-in b { font-size: 26px; font-weight: 300; line-height: 1.1; }
+    .ring-in small { font-size: 11.5px; color: var(--rt-uSub, #b0b0b0); }
+    .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+    .fh { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 500; }
+    .fact { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+    .fact > span, .rows > span > span { color: var(--rt-uSub, #b0b0b0); }
+    .fact b { font-weight: 500; text-align: right; }
+    .more { border-top: 1px solid var(--rt-uLine, #4d4d4d); padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .route + .more { border-top: 0; padding-top: 0; }
+    .ch { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ch > small, .lbl { font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
+    .lbl { font-size: 12.5px; font-weight: 500; color: var(--rt-uText, #f8f8f8); }
+    .x { width: 26px; height: 26px; border-radius: 8px; background: var(--rt-uLine, #4d4d4d); display: flex; align-items: center; justify-content: center; flex: none; }
+    .big { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+    .bv { display: flex; align-items: baseline; gap: 6px; }
+    .bv b { font-size: 52px; font-weight: 300; letter-spacing: -0.03em; line-height: 1; }
+    .bv small { font-size: 14px; color: var(--rt-uSub, #b0b0b0); }
+    .avgtag { align-self: center; display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 7px; border-radius: 10px; border: 1px solid var(--rt-uOutline, #5a5a5a); font-size: 10.5px; font-weight: 500; }
+    .avgtag i { width: 12px; border-top: 2.4px solid var(--rt-uText, #f8f8f8); }
+    .bt { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-bottom: 4px; font-size: 12.5px; }
+    .bt b { font-weight: 600; white-space: nowrap; }
+    .bt b.past { color: var(--rt-highlightLight, #ffe3a1); }
+    .bt small, .sub { font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
+    .good { padding: 4px 9px; border-radius: 8px; background: rgba(80, 180, 80, .16); color: #b9f0b9; font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+    .warm { padding: 4px 9px; border-radius: 8px; background: rgba(255, 227, 161, .14); color: var(--rt-highlightLight, #ffe3a1); font-size: 12px; font-weight: 500; margin-bottom: 6px; }
+    .good-t { font-size: 11px; font-weight: 500; color: #50b450; }
+    .good.low { background: rgba(255, 255, 255, .08); color: var(--rt-uSub, #b0b0b0); }
+    .good-t.low { color: var(--rt-uSub, #b0b0b0); }
+    .warm-t { font-size: 11px; font-weight: 500; color: var(--rt-highlightLight, #ffe3a1); }
+    .tabs { display: flex; gap: 6px; }
+    .tab { height: 26px; padding: 0 11px; border-radius: 13px; border: 1px solid var(--rt-uOutline, #5a5a5a); font-size: 12px; font-weight: 500; }
+    .tab.on { border-color: var(--rt-highlight, #d49500); background: var(--rt-highlight, #d49500); color: #fff; }
+    .pick { display: flex; gap: 8px; }
+    .sel { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--rt-uGround, #2e2e2e); font-size: 12px; }
+    .grid3, .grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rt-uLine, #4d4d4d); }
+    .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid2.one { grid-template-columns: 1fr; }
+    .tile { padding: 12px 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+    .tile + .tile { border-left: 1px solid var(--rt-uLine, #4d4d4d); }
+    .tl1 { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
+    .tv { display: flex; align-items: baseline; gap: 4px; }
+    .tv b { font-size: 28px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
+    .tv small { font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
+    .weekc { border-top: 1px solid var(--rt-uLine, #4d4d4d); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .week { display: flex; align-items: flex-end; gap: 8px; width: 100%; }
+    .wd { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
+    .wd small { font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); white-space: nowrap; }
+    .wd small.today { color: var(--rt-uText, #f8f8f8); font-weight: 500; }
+    .wd small.h { font-size: 10px; }
+    .slot { display: flex; align-items: center; justify-content: center; width: 100%; }
+    .slot i { display: block; border-radius: 50%; flex: none; }
+    .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .three.line { padding-top: 10px; border-top: 1px solid var(--rt-uLine, #4d4d4d); }
+    .three > span { display: flex; flex-direction: column; gap: 2px; }
+    .three small { font-size: 11.5px; color: var(--rt-uSub, #b0b0b0); }
+    .three b { font-size: 20px; font-weight: 300; }
+    .three b small { font-size: 11px; }
+    .rows { display: flex; flex-direction: column; }
+    .rows > span { display: flex; justify-content: space-between; gap: 8px; padding: 8px 0; border-top: 1px solid var(--rt-uLine, #4d4d4d); font-size: 13px; }
+    .rows b { font-weight: 500; text-align: right; }
+    .hours { display: flex; align-items: flex-end; gap: 5px; height: 76px; }
+    .hb { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px; min-width: 0; }
+    .hb small { font-size: 10px; color: var(--rt-uSub, #b0b0b0); white-space: nowrap; }
+    .hb i { display: block; width: 100%; border-radius: 3px; background: var(--rt-uOutline, #5a5a5a); }
+    .hb i.last { background: var(--rt-uText, #f8f8f8); }
+    .dl { position: relative; height: 40px; }
+    .dl-base { position: absolute; left: 0; right: 0; top: 8px; height: 12px; border-radius: 6px; background: var(--rt-uLine, #4d4d4d); }
+    .dl-on { position: absolute; top: 8px; height: 12px; border-radius: 6px; background: var(--rt-highlight, #d49500); }
+    .dl-now { position: absolute; top: 2px; width: 2px; height: 24px; margin-left: -1px; background: var(--rt-uText, #f8f8f8); }
+    .dl-nowl { position: absolute; top: 26px; transform: translateX(-50%); font-size: 10.5px; font-weight: 600; }
+    .dl-a, .dl-b { position: absolute; top: 26px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
+    .dl-a { left: 0; }
+    .dl-b { right: 0; }
+    .tl { position: relative; height: 68px; }
+    .tl-a, .tl-b { position: absolute; top: 0; font-size: 11px; color: var(--rt-uSub, #b0b0b0); }
+    .tl-a { left: 0; }
+    .tl-b { right: 0; }
+    .tl-base, .tl-done, .tl-dim { position: absolute; top: 29px; height: 3px; border-radius: 2px; }
+    .tl-base { left: 0; right: 0; background: var(--rt-uLine, #4d4d4d); }
+    .tl-done { left: 0; background: var(--rt-uText, #f8f8f8); }
+    .tl-dim { background: var(--rt-uQuiet, #7a7a7a); }
+    .tl-handle { position: absolute; top: 22px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--rt-uText, #f8f8f8); border: 3px solid var(--rt-highlight, #d49500); box-sizing: border-box; pointer-events: none; box-shadow: 0 1px 4px rgba(0, 0, 0, .4); }
+    .tl-now { position: absolute; top: 44px; transform: translateX(-50%); font-size: 10.5px; font-weight: 500; }
+    .tl-now.past { color: var(--rt-highlightLight, #ffe3a1); font-weight: 600; }
+    .tl input { position: absolute; left: -8px; top: 18px; height: 26px; margin: 0; opacity: 0; cursor: grab; }
+    .sd { display: flex; flex-direction: column; gap: 6px; border-radius: 10px; }
+    .sd.past { background: rgba(0, 0, 0, .22); padding: 10px 12px; }
+    .sd-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 14px; }
+    .sd-h b { font-weight: 500; }
+    .sd.past .sd-h b, .sd.past .three b { color: #a8a8a8; }
+    .pill { height: 24px; padding: 0 10px; border-radius: 12px; border: 1px solid var(--rt-uOutline, #5a5a5a); font-size: 11.5px; font-weight: 500; white-space: nowrap; }
+    @media (max-width: 379px) {
+        .route { gap: 12px; padding: 12px; }
+        .ring { width: 92px; height: 92px; }
+        .ring svg { width: 92px; height: 92px; }
+        .ring-in b { font-size: 22px; }
+        .bv b { font-size: 44px; }
+        .tab { padding: 0 8px; }
+    }
+</style>

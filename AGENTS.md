@@ -80,6 +80,12 @@ lists every test scenario and the checks to do by hand in real Windy.
   without boxes, who to follow, a footer); no page buttons, no numbers in the top card; phones get one button
   (`actTeaser`). `athlete.tagline` ("Windy athlete") sits under the name. Koen's draft has it. Design for the live version
   (Dashboard B) is in the Koen canvas artifact, not built yet.
+- **The live dashboard** (owner's Dashboard B, 2 Dec; 1.2.12): race.json `"layout": "dashboard"` once the race is on
+  (Koen's has it). Find's page becomes tiles that open where they are: the route (ring, Sailed / To go / Halfway; opened:
+  a timeline to drag him back through the days, the map follows), wind / gusts / waves (opened: ECMWF, GFS, ICON lines
+  and their average, like Windy's comparison, 5 or 10 days), the last 7 days (circles, bigger the further he got), today
+  and time on the kite (sun time where he is). Whole route lists every day. `src/ui/Dash.svelte`, `ModelChart.svelte`,
+  `src/lib/days.ts`, `sun.ts`. Try it: `npm run start:koen-live` (Koen on day 12, made-up positions, kiting by day).
 - **A start window** (race.json `start.confirmed: false`): no countdown; "Leaves around" the target day and the
   distance in the top bar, and a card titled `soonTitle` ("Soon over the Atlantic" for Koen) with `soonText`; it stays
   before the start, whatever the time or positions, until race.json says `confirmed` (with the real time).
@@ -109,6 +115,7 @@ lists every test scenario and the checks to do by hand in real Windy.
 | What | Command |
 |---|---|
 | Work on it live in Windy (sample race, rebuild on save, https://localhost:9999/plugin.js) | `npm start`, see [README.md](README.md) |
+| Koen mid-crossing on the live dashboard (made-up day 12) | `npm run start:koen-live` |
 | Build `dist/plugin.js` + `.min.js` | `npm run build` |
 | Everything (lint, types, version pair, unit checks, data and feed scenarios, data files, build) | `npm run check` |
 | Data scenarios (loading the files, good and bad) · feed scenarios (the Action's tracker reader) | `npm run test:fetch` · `npm run test:feed` |

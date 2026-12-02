@@ -73,6 +73,7 @@ export function readRace(value: unknown): RaceInfo | null {
         officialName: str(rec(o.official)?.name, 60),
         ranking: null,
         teaser: readTeaser(o.teaser),
+        layout: o.layout === 'dashboard' ? 'dashboard' : 'classic',
     };
 }
 

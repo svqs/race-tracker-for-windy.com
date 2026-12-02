@@ -236,6 +236,25 @@
     .t-fact { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px;
         span { color: @sub; }
         b { font-weight: 500; text-align: right; } }
+    /* the live dashboard: sunset next to the last position; the Whole route page's days */
+    .sunpill { margin-left: auto; padding: 3px 9px; border-radius: 10px; background: @card; font-size: 12px; white-space: nowrap; }
+    .ddays { border-radius: 14px; border: 1px solid @line; background: linear-gradient(180deg, #444444, #363636); overflow: hidden; display: flex; flex-direction: column; }
+    .dd-tot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        > span { padding: 12px 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        > span + span { border-left: 1px solid @line; }
+        small { font-size: 12px; color: @sub; }
+        b { font-size: 26px; font-weight: 300; line-height: 1.15; }
+        b small { font-size: 12px; } }
+    .dd-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 14px; border: 0; border-top: 1px solid @line; background: transparent; color: @text; font: inherit; text-align: left; cursor: pointer;
+        .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .grow b { font-size: 14px; font-weight: 500; }
+        .grow small { font-size: 12px; color: @sub; }
+        > b { font-size: 15px; font-weight: 300; min-width: 64px; text-align: right; white-space: nowrap; }
+        > b small { font-size: 11px; color: @sub; }
+        &.on { background: rgba(212, 149, 0, 0.16); } }
+    .dd-bar { display: block; height: 6px; border-radius: 3px; background: @outline; flex: none;
+        &.best { background: var(--rt-highlight, #d49500); }
+        &.now { background: @text; } }
     /* Things to look out for in the teaser: no box, no lines between the rows */
     .watch.t-watch { background: transparent; border: 0; border-top: 1px solid @line; border-radius: 0; padding: 16px 2px 4px; gap: 6px;
         > b { font-size: 15px; font-weight: 500; color: var(--rt-highlightLight, #ffe3a1); }

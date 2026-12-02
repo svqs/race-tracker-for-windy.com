@@ -125,5 +125,6 @@
         ],
         "footer": "Keep Race Tracker in your plugins: the day {short} leaves, his live track shows up right here."
     },
-    "feed": "off"
+    "feed": "off",
+    "layout": "dashboard"
 }

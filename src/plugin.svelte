@@ -37,7 +37,7 @@
             <span class="brand grow-b"><span class="wordmark">{ W.wordmark }</span><span class="tag" class:live={ phase === 'racing' }>{ phaseTag }</span></span>
         </div>
         {#if cover}<div class="head-gap"></div>{/if}
-        {#if race && st}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode } /></div>{/if}
+        {#if race && st}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode && !dash } /></div>{/if}
     </div>
 {/if}
 
@@ -63,7 +63,7 @@
 
     {#if tab === 'now'}
 <!-- ================= NOW ================= -->
-        {#if barMode && st}<div class="card head" class:photo={ !!cover } style={ cover ? `--rt-img: url("${cover.replace(/["\\]/g, '')}")` : '' }>{#if cover}<div class="head-gap"></div>{/if}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode } /></div></div>{/if}
+        {#if barMode && st}<div class="card head" class:photo={ !!cover } style={ cover ? `--rt-img: url("${cover.replace(/["\\]/g, '')}")` : '' }>{#if cover}<div class="head-gap"></div>{/if}<div class="head-who"><Stats { race } { st } { photo } u={ S } countdown={ countdown } startClock={ startClock } numbers={ !teaserMode && !dash } /></div></div>{/if}
 
         {#if teaserMode && race.teaser}
             <!-- the teaser before an unconfirmed start: a short article, one page, no data yet (owner, 2 Dec) -->
@@ -92,13 +92,17 @@
         {:else if st?.last}
             <div class="status-line" class:quiet={ st.quiet }>
                 <i class="live-dot"></i><span>{ fill(W.lastPos, { ago: ago(st.age || 0) }) }</span>
+                {#if dash && sunsetPill}<span class="sunpill">{ sunsetPill }</span>{/if}
             </div>
         {:else}
             <!-- started, but no position from the tracker yet -->
             <div class="status-line wait"><i class="live-dot"></i><span>{ fill(W.noPosYet, { short: race.athlete.short }) }</span></div>
         {/if}
 
-        {#if !teaserMode}
+        {#if dash && st && here}
+            <!-- the live dashboard (race.json layout "dashboard"; owner's Dashboard B, 2 Dec) -->
+            <Dash { race } { st } points={ racePts } { S } { W } { windNow } { here } { now } on:pick={ dashPick } />
+        {:else if !teaserMode}
         <Conditions
             title={ phase === 'before' || !st?.last ? W.condTitleBefore : W.condTitle }
             now={ windNow } loading={ windLoading } u={ S }
@@ -173,6 +177,8 @@
                     <p class="t-p">{ fill(x.text, { short: race.athlete.short }) }</p>
                 </div>
             {/each}
+        {:else if dash}
+            <!-- the dashboard has its own forecast chart; Windy's point forecast still opens below the map -->
         {:else if !isMobile && !(pfOpen && pfOurs)}
             <div class="card pf">
                 <span class="pf-ic"><Icon name="weather" size={ 18 } /></span>
@@ -189,7 +195,7 @@
         {/if}
 
         <!-- Things to look out for: Windy layers, one line each; a tap switches Windy's map to it -->
-        <div class="card watch" class:t-watch={ teaserMode }>
+        <div class="card watch" class:t-watch={ teaserMode || dash }>
             <b>{ W.watchTitle }</b>
             <div class="wlist">
                 {#each watch as x (x.layer)}
@@ -211,6 +217,8 @@
                 </div>
                 {#if race.teaser?.footer}<small class="t-foot">{ fill(race.teaser.footer, { short: race.athlete.short }) }</small>{/if}
             </div>
+        {:else if dash}
+            <!-- the dashboard already has the numbers -->
         {:else if st?.last && phase !== 'before'}
             <!-- the boat's numbers, on a photo of the boat (race.json: athlete.boatPhoto), darkened so they stay readable -->
             <div class="card boatcard" class:photo={ !!boatPhoto } style={ boatPhoto ? `--rt-img: url("${boatPhoto.replace(/["\\]/g, '')}")` : '' }>
@@ -235,6 +243,27 @@
         {#if race.officialUrl && !teaserMode}
             <!-- the whole fleet on the organisers' tracker: a quiet line at the very end, opens a new window (owner, 2 Nov) -->
             <a class="fleet" href={ race.officialUrl } target="_blank" rel="noopener noreferrer">{ race.officialName ? fill(W.fleetLink, { name: race.officialName }) : W.fleetLinkNoName }</a>
+        {/if}
+
+    {:else if tab === 'track' && dash}
+<!-- ================= WHOLE ROUTE (the dashboard): the totals, then every day, newest first; a tap shows where it ended ================= -->
+        {#if !ddays.length}
+            <div class="empty">{ W.trackEmpty }</div>
+        {:else}
+            <div class="ddays">
+                <div class="dd-tot">
+                    <span><small>{ W.dashTotalSailed }</small><b>{ fmtDist(st?.sailed ?? 0, S.dist) } <small>{ distLabel(S.dist) }</small></b></span>
+                    <span><small>{ W.dashADay }</small><b>{ dAvg ? fmtDist(dAvg, S.dist) : '–' } <small>{ distLabel(S.dist) }</small></b></span>
+                    <span><small>{ W.dashBestDay }</small><b>{ dBest ? fmtDist(dBest, S.dist) : '–' } <small>{ distLabel(S.dist) }</small></b></span>
+                </div>
+                {#each [...ddays].reverse() as d (d.n)}
+                    <button class="dd-row" class:on={ picked?.t === d.end.t } on:click={ () => pickPoint(d.end) }>
+                        <span class="grow"><b>{ d.n === ddays.length ? fill(W.dashTodayN, { n: d.n }) : fill(W.dashDayN, { n: d.n }) }</b><small>{ fill(W.dashDayRow, { time: durHM(d.moving) }) }{ d.n < ddays.length && d.km === dBest ? ` · ${W.dashBestTag}` : d.n < ddays.length && d.km === dCalm && dDone.length > 1 ? ` · ${W.dashCalmTag}` : '' }</small></span>
+                        <i class="dd-bar" class:best={ d.n < ddays.length && d.km === dBest } class:now={ d.n === ddays.length } style="width: { Math.round((d.km / (dMax || 1)) * 70) }px"></i>
+                        <b class="num">{ fmtDist(d.km, S.dist) } <small>{ distLabel(S.dist) }</small></b>
+                    </button>
+                {/each}
+            </div>
         {/if}
 
     {:else if tab === 'track'}
@@ -326,6 +355,9 @@
     import { watchList, layerName } from './lib/layers';
 
     import Stats from './ui/Stats.svelte';
+    import Dash from './ui/Dash.svelte';
+    import { crossingDays, averageDayKm } from './lib/days';
+    import { sunTimes } from './lib/sun';
     import Conditions from './ui/Conditions.svelte';
     import Icon from './ui/Icon.svelte';
 
@@ -666,6 +698,34 @@
     $: teaserMode = !!race?.teaser && phase === 'before' && !race.start.confirmed;
     $: navList = teaserMode ? NAV.filter(([k]) => k === 'now') : NAV;
     $: if (teaserMode && tab !== 'now') {tab = 'now';}
+    /** the live dashboard (race.json "layout": "dashboard"; owner's Dashboard B, 2 Dec) once the race is on */
+    $: dash = race?.layout === 'dashboard' && !teaserMode && phase !== 'before';
+    $: ddays = dash && race ? crossingDays(racePts, race.start.time, now) : [];
+    $: dAvg = averageDayKm(ddays);
+    // best and calmest: whole days only (today isn't over), days with no positions left out
+    $: dDone = ddays.slice(0, -1).filter(d => d.km > 0);
+    $: dBest = dDone.reduce((a, d) => Math.max(a, d.km), 0);
+    $: dMax = ddays.reduce((a, d) => Math.max(a, d.km), 0);
+    $: dCalm = dDone.length ? Math.min(...dDone.map(d => d.km)) : 0;
+    const durHM = (ms: number): string => {
+        const m = Math.round(ms / 60e3);
+        return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`;
+    };
+    $: sunsetPill = dash && here && phase === 'racing' ? (() => {
+        const s = sunTimes(here.lat, here.lon, now);
+        return s && now < s.set && now > s.rise ? fill(W.dashSunsetPill, { time: durHM(s.set - now) }) : '';
+    })() : '';
+    /** the dashboard's timeline: a day picked → where it ended, on the map; null → back to now */
+    function dashPick(e: CustomEvent<{ p: TrackPoint; label: string } | null>) {
+        picked = null;
+        raceLayer.pick(e.detail);
+        if (!e.detail) {return;}
+        try {
+            centerMap({ lat: e.detail.p.lat, lon: e.detail.p.lon, zoom: Math.max(currentZoom(), 6) });
+        } catch {
+            /* the map keeps its place */
+        }
+    }
     const navLabel = (k: Tab, w: Record<string, string>, ph: string, r: RaceInfo | null): string =>
         k === 'now' ? fill(w.actFind, { short: r?.athlete.short ?? '' })
             : k === 'track' ? (ph === 'before' ? w.actWholeBefore : w.actWhole)

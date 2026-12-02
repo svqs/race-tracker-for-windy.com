@@ -20,6 +20,8 @@ https://www.windy.com/developer-mode. Reload Windy after each change. `npm run s
 race from GitHub instead of the made-up one (since 2 Dec: Koen Darras's crossing, the teaser).
 `npm run start:koen` does the same with Koen Darras's draft (`data/drafts/koen`): his teaser, as it will look once he's live.
 
+`npm run start:koen-live` shows the live dashboard: Koen on day 12 of his crossing, with made-up positions (he kites by day, the last position a few minutes ago).
+
 Without Windy: `npm run sandbox`, then http://localhost:8765/harness/index.html (a fake Windy map with the real plugin;
 pick a scenario at the top).
 

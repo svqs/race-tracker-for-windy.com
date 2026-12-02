@@ -7,6 +7,68 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 const scenario = process.argv[2] || 'racing';
+if (scenario === 'koen-live') {
+    // Koen mid-crossing (the live dashboard, race.json "layout": "dashboard"): day 12, made-up kiting days in daylight
+    // (two stretches a day with a short break), the last position 8 minutes ago
+    const draft = JSON.parse(readFileSync(new URL('../data/drafts/koen/race.json', import.meta.url), 'utf8'));
+    const out = new URL('../data/sample/', import.meta.url);
+    mkdirSync(out, { recursive: true });
+    const now = Date.now();
+    const H = 3600e3;
+    const NM = [64, 71, 58, 80, 77, 92, 85, 40, 88, 95, 90, 86];
+    const R = [[28.4636, -16.2518], [24.6, -19.6], [20.4, -22.6], [17.9, -25.6], [16.9, -28.4], [16.0, -36], [15.0, -50], [14.6037, -61.0742]];
+    const rad = d => (d * Math.PI) / 180;
+    const km2 = (a, b) => 2 * 6371 * Math.asin(Math.sqrt(Math.sin(rad(b[0] - a[0]) / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(rad(b[1] - a[1]) / 2) ** 2));
+    const legs = R.slice(1).map((p, i) => km2(R[i], p));
+    const along = k => {
+        let i = 0;
+        while (i < legs.length - 1 && k > legs[i]) { k -= legs[i]; i++; }
+        const f = Math.min(1, k / legs[i]);
+        return [R[i][0] + (R[i + 1][0] - R[i][0]) * f, R[i][1] + (R[i + 1][1] - R[i][1]) * f];
+    };
+    // kiting by day in sun time where he is (morning and afternoon, a short break; a calm day is shorter), the support
+    // boat's tracker still sends a position every hour at night; today stops 8 minutes ago, wherever the day is
+    const lastT = now - 8 * 60e3;
+    const DAY = 24 * H;
+    const before = NM.map((_, d) => NM.slice(0, d).reduce((x, y) => x + y, 0) * 1.852);
+    const lonOf = d => along(before[d])[1];
+    const today = Math.floor((now + (lonOf(11) / 15) * H) / DAY);
+    const at = (d, h) => (today - (11 - d)) * DAY + h * H - (lonOf(d) / 15) * H;
+    const points = [];
+    let km = 0;
+    let startTime = 0;
+    const push = (t, step) => {
+        if (t > lastT) {return;}
+        km += step;
+        const [lat, lon] = along(km);
+        const zig = step ? Math.sin(t / 2.2e6) * 0.05 : 0;
+        const kn = step ? (step / 1.852) / 0.25 : 0;
+        points.push({ t: new Date(t).toISOString(), lat: +(lat + zig).toFixed(4), lon: +(lon - zig).toFixed(4), sog: +kn.toFixed(1), cog: null });
+    };
+    NM.forEach((nm, d) => {
+        const dayKm = nm * 1.852;
+        const calm = nm < 50;
+        const morning = calm ? [at(d, 9.5), at(d, 11.3)] : [at(d, 8.67), at(d, 12.17)];
+        const afternoon = calm ? [at(d, 12), at(d, 13.7)] : [at(d, 12.58), at(d, 16.5)];
+        if (d === 0) {startTime = morning[0] - 20 * 60e3;}
+        else {for (let t = at(d - 1, 17.5); t < morning[0]; t += H) {push(t, 0);}}
+        const moving = (morning[1] - morning[0]) + (afternoon[1] - afternoon[0]);
+        for (const [a, b] of [morning, afternoon]) {
+            for (let t = a; t <= b + 1; t += 15 * 60e3) {
+                push(t, t === a ? 0 : (dayKm * 15 * 60e3) / moving * (0.85 + 0.3 * Math.abs(Math.sin(t / 5e6))));
+            }
+        }
+    });
+    for (let t = at(11, 17.5); t <= lastT; t += H) {push(t, 0);}
+    if (new Date(points[points.length - 1].t).getTime() < lastT - 5 * 60e3) {push(lastT, 0);}
+    const race = { ...draft, start: { ...draft.start, time: new Date(startTime).toISOString(), confirmed: true }, status: 'racing', layout: 'dashboard', source: 'made-up positions (data/sample, only on this computer)' };
+    for (const k of ['photo', 'background', 'cover', 'boatPhoto']) { if (race.athlete?.[k]) {race.athlete[k] = `../drafts/koen/${race.athlete[k]}`;} }
+    writeFileSync(new URL('race.json', out), JSON.stringify(race, null, 4) + '\n');
+    writeFileSync(new URL('track.json', out), `{\n    "updated": "${new Date(now).toISOString()}",\n    "points": [\n${points.map(p => '        ' + JSON.stringify(p)).join(',\n')}\n    ]\n}\n`);
+    for (const f of ['videos.json', 'ranking.json']) {rmSync(new URL(f, out), { force: true });}
+    console.log(`Koen mid-crossing (day 12, ${points.length} made-up positions) in data/sample/: open it in Windy's developer mode`);
+    process.exit(0);
+}
 if (scenario.startsWith('draft:')) {
     // a draft race exactly as it is: its race.json and track.json, no made-up positions, no videos or rank of the old race
     const name = scenario.slice(6);

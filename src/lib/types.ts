@@ -76,6 +76,8 @@ export interface RaceInfo {
      * (start.confirmed false), with no other pages: "Soon over the Atlantic" (owner, 2 Dec). null = no teaser
      */
     teaser: Teaser | null;
+    /** race.json "layout": "dashboard" = the live dashboard (Koen; owner, 2 Dec), anything else = the classic pages (Milan) */
+    layout: 'classic' | 'dashboard';
 }
 
 /** the teaser before an unconfirmed start (race.json "teaser") */

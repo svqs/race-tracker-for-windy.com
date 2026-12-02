@@ -69,3 +69,35 @@ export async function hoursAt(lat: number, lon: number, from = Date.now(), hours
 export async function nowAt(lat: number, lon: number): Promise<Hour | null> {
     return (await hoursAt(lat, lon, Date.now(), 0, 1))[0] ?? null;
 }
+
+/** one model's line in the dashboard's forecast chart (m/s for wind and gusts, m for waves; null: the model has nothing then) */
+export interface ModelLine { model: string; name: string; values: (number | null)[] }
+export interface Models { ts: number[]; wind: ModelLine[]; gust: ModelLine[]; waves: ModelLine[] }
+
+const WIND_MODELS: [string, string][] = [['ecmwf', 'ECMWF'], ['gfs', 'GFS'], ['icon', 'ICON']];
+const WAVE_LINES: [string, string][] = [['ecmwfWaves', 'ECMWF WAM'], ['gfsWaves', 'GFS Wave']];
+
+/**
+ * Several models side by side at one place (the live dashboard's chart, like Windy's forecast comparison; owner, 2 Dec):
+ * wind and gusts from ECMWF, GFS and ICON, waves from ECMWF WAM and GFS Wave, one row every `step` hours from `from`.
+ * A model that doesn't cover the place is left out; null when none does.
+ */
+export async function modelsAt(lat: number, lon: number, from = Date.now(), hours = 120, step = 3): Promise<Models | null> {
+    const all = await Promise.all([...WIND_MODELS, ...WAVE_LINES].map(async ([m, name]) => ({ m, name, d: await get(m, lat, lon) })));
+    const first = Math.ceil(from / 3600e3) * 3600e3;
+    const ts: number[] = [];
+    for (let t = first; t <= first + hours * 3600e3; t += step * 3600e3) {ts.push(t);}
+    const line = (m: string, name: string, d: PointForecastData | null, col: string): ModelLine | null => {
+        if (!d?.ts?.length || !Array.isArray(d[col])) {return null;}
+        const values = ts.map(t => {
+            const i = nearest(d.ts, t);
+            return Math.abs(d.ts[i] - t) <= 3 * 3600e3 ? val(d, col, i) : null;
+        });
+        return values.some(v => v !== null) ? { model: m, name, values } : null;
+    };
+    const pick = (list: [string, string][], col: string) => list
+        .map(([m, name]) => line(m, name, all.find(a => a.m === m)?.d ?? null, col))
+        .filter((x): x is ModelLine => !!x);
+    const out = { ts, wind: pick(WIND_MODELS, 'wind'), gust: pick(WIND_MODELS, 'windGust'), waves: pick(WAVE_LINES, 'waves') };
+    return out.wind.length || out.waves.length ? out : null;
+}

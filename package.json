@@ -1,6 +1,6 @@
 {
     "name": "windy-plugin-racetrack",
-    "version": "1.2.11",
+    "version": "1.2.12",
     "description": "racetrack: follow one sailor live on the Windy map during a race",
     "main": "dist/plugin.min.js",
     "type": "module",
@@ -9,6 +9,7 @@
         "start": "node scripts/make-sample.mjs && rollup -w -c",
         "start:real": "REAL_DATA=1 rollup -w -c",
         "start:koen": "node scripts/make-sample.mjs draft:koen && rollup -w -c",
+        "start:koen-live": "node scripts/make-sample.mjs koen-live && rollup -w -c",
         "sandbox": "npm run build && python3 harness/assemble.py && python3 -m http.server 8765",
         "lint": "eslint --ext .ts,.svelte src",
         "check:types": "svelte-check --workspace . --threshold warning",

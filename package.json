@@ -8,6 +8,7 @@
         "build": "rm -rf dist && mkdir dist && SERVE=false rollup -c && cp package.json dist/",
         "start": "node scripts/make-sample.mjs && rollup -w -c",
         "start:real": "REAL_DATA=1 rollup -w -c",
+        "start:koen": "node scripts/make-sample.mjs draft:koen && rollup -w -c",
         "sandbox": "npm run build && python3 harness/assemble.py && python3 -m http.server 8765",
         "lint": "eslint --ext .ts,.svelte src",
         "check:types": "svelte-check --workspace . --threshold warning",

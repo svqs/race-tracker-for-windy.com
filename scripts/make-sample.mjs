@@ -9,11 +9,13 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSyn
 const scenario = process.argv[2] || 'racing';
 if (scenario.startsWith('draft:')) {
     // a draft race exactly as it is: its race.json and track.json, no made-up positions, no videos or rank of the old race
-    const name = scenario.slice(6), dir = new URL(`../data/drafts/${name}/`, import.meta.url), out = new URL('../data/sample/', import.meta.url);
+    const name = scenario.slice(6);
+    const dir = new URL(`../data/drafts/${name}/`, import.meta.url);
+    const out = new URL('../data/sample/', import.meta.url);
     if (!existsSync(new URL('race.json', dir))) { console.error(`No draft called ${name} (data/drafts/${name}/race.json)`); process.exit(1); }
     mkdirSync(out, { recursive: true });
     const draft = JSON.parse(readFileSync(new URL('race.json', dir), 'utf8'));
-    for (const k of ['photo', 'background', 'cover', 'boatPhoto']) { if (draft.athlete?.[k]) {draft.athlete[k] = `../${draft.athlete[k]}`;} }
+    for (const k of ['photo', 'background', 'cover', 'boatPhoto']) { if (draft.athlete?.[k]) {draft.athlete[k] = `../drafts/${name}/${draft.athlete[k]}`;} }
     writeFileSync(new URL('race.json', out), JSON.stringify(draft, null, 4) + '\n');
     copyFileSync(new URL('track.json', dir), new URL('track.json', out));
     for (const f of ['videos.json', 'ranking.json']) {rmSync(new URL(f, out), { force: true });}

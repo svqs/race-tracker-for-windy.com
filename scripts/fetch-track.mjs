@@ -9,6 +9,10 @@
 //   variable TRACK_FEED_SPEED  YB only: the unit of the speeds in the feed, kn (default), kmh or ms
 //   secret   TRACK_FEED_PASSWORD  only if the feed has a password (Garmin MapShare: the MapShare password)
 //
+// Or in race.json: "feed": { "type": "actisense", "device": "W2K-348447" } reads the boat's own Actisense gateway
+// through ActisenseCloud (scripts/actisense.mjs), with the token in the secret ACTISENSE_TOKEN; it comes before the
+// variables above. The last block read is kept in data/actisense.json.
+//
 // race.json "official" (the organisers' tracker): positions newer than the official map shows wait (scripts/official.mjs).
 //
 // BACKUP (owner, 16 Nov 2026, after YB sent nothing from 7 Nov 05:00 to 8 Nov 04:00 UTC): when the feed has a hole of
@@ -20,21 +24,27 @@
 // New positions are added to the ones already in the file; nothing is ever removed. When nothing new came in,
 // the file isn't touched (and the Action makes no commit).
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { readOfficial, gate, compare } from './official.mjs';
+import { readActisense, thin } from './actisense.mjs';
 
 const FILE = process.argv[2] || 'data/track.json';
-const type = (process.env.TRACK_FEED_TYPE || '').trim().toLowerCase();
-const url = (process.env.TRACK_FEED_URL || '').trim();
-const password = process.env.TRACK_FEED_PASSWORD || '';
-if (!type || !url) {
-    console.log('No feed set (TRACK_FEED_TYPE / TRACK_FEED_URL): track.json is updated by hand.');
-    process.exit(0);
-}
 const race = JSON.parse(readFileSync('data/race.json', 'utf8'));
 // race.json "feed": "off": the repository's feed belongs to someone else (the race before), so nothing is read until
 // the new athlete's tracker is set in the Actions variables and "feed" is removed (owner, 2 Dec: Milan → Koen)
 if (race.feed === 'off') {
     console.log('race.json says "feed": "off": no positions are read (the feed in the Actions variables is not this race\'s).');
+    process.exit(0);
+}
+// race.json "feed": { "type": "actisense", "device": "W2K-…" }: the boat's own gateway through ActisenseCloud
+// (scripts/actisense.mjs; token in the secret ACTISENSE_TOKEN). It comes before the Actions variables, which may
+// still hold the race before's tracker.
+const feedOf = race.feed && typeof race.feed === 'object' ? race.feed : null;
+const type = (feedOf?.type || process.env.TRACK_FEED_TYPE || '').trim().toLowerCase();
+const url = (feedOf ? feedOf.url || feedOf.device || '' : process.env.TRACK_FEED_URL || '').trim();
+const password = process.env.TRACK_FEED_PASSWORD || '';
+if (!type || !url) {
+    console.log('No feed set (TRACK_FEED_TYPE / TRACK_FEED_URL): track.json is updated by hand.');
     process.exit(0);
 }
 /** a number from the feed, or null when it's missing or not a number (Number(null) would be 0: a boat off Africa) */
@@ -142,7 +152,27 @@ async function json() {
     }).filter(Boolean);
 }
 
-const readers = { yb, inreach, json };
+/**
+ * ActisenseCloud (scripts/actisense.mjs): every block since the last one read (kept in actisense.json next to
+ * track.json), thinned to one position per 5 minutes (per hour long before the start). The gateway uploads a backlog
+ * after a time offline, newest first, so positions older than our newest are welcome here too (backfill).
+ */
+async function actisense() {
+    const stateFile = join(dirname(FILE), 'actisense.json');
+    let state = {};
+    try { state = JSON.parse(readFileSync(stateFile, 'utf8')); } catch { state = {}; }
+    const cursor = state.device === url && Number.isFinite(state.after) ? state.after : null;
+    const r = await readActisense({ device: url, token: process.env.ACTISENSE_TOKEN || '', cursor, base: process.env.ACTISENSE_API || undefined });
+    // only after the read worked: a failed run reads the same blocks again next time
+    if (r.cursor !== null && r.cursor !== cursor) writeFileSync(stateFile, `${JSON.stringify({ device: url, after: r.cursor }, null, 4)}\n`);
+    const first = cursor === null ? Math.min(Date.parse(race.start.time) - 6 * 3600e3, Date.now() - 24 * 3600e3) : -Infinity;
+    const kept = thin(r.points.filter(p => p.t >= first), points, Date.parse(race.start.time));
+    console.log(`ActisenseCloud ${url}: ${r.blocks} new block(s), ${r.points.length} position(s) in them, ${kept.length} kept.`);
+    return kept;
+}
+actisense.backfill = true;
+
+const readers = { yb, inreach, json, actisense };
 if (!readers[type]) throw new Error(`TRACK_FEED_TYPE "${type}" is not one of: ${Object.keys(readers).join(', ')}`);
 // new ones only: after the last we have, not from the future (a tracker clock glitch would block everything after it),
 // with a real place, and each time once (feeds repeat positions)
@@ -152,7 +182,7 @@ let feedError = null;
 try {
     fresh = (await readers[type]()).filter(p => {
         const t = Date.parse(p.t);
-        if (!isFinite(t) || t <= since || t > Date.now() + 3600e3 || !place(p.lat, p.lon) || seen.has(t)) return false;
+        if (!isFinite(t) || (!readers[type].backfill && t <= since) || t > Date.now() + 3600e3 || !place(p.lat, p.lon) || seen.has(t)) return false;
         seen.add(t);
         return true;
     });

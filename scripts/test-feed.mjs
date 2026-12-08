@@ -21,7 +21,27 @@ const race = { athlete: { name: 'Milan Koláček' }, start: { name: 'Saint-Malo'
 let answer = { status: 200, type: 'application/json', body: '{}' };
 // YB's list of events for a tracker (asked first when no TRACK_FEED_EVENT is set), as my.yb.tl/oceancall answered
 let events = { events: [{ colour: '#FF0000', default: true, name: 'All time', start: '1970-01-01 00:00:00', startTime: 0, id: 17480, isFixed: true }] };
+// the fake ActisenseCloud (scripts/actisense.mjs): blocks by ID, each a list of messages; calls are logged
+const acti = { blocks: new Map(), latest: [], calls: [], auth: null };
 const server = createServer((req, res) => {
+    if (req.url.includes('/rawData/')) {
+        acti.calls.push(`${req.method} ${req.url}`);
+        acti.auth = req.headers.authorization;
+        let body = '';
+        req.on('data', c => { body += c; });
+        req.on('end', () => {
+            const u = new URL(req.url, 'http://x');
+            let out = [];
+            if (u.pathname.endsWith('/latestBlocks')) out = [acti.latest];
+            else if (u.pathname.endsWith('/blocks')) {
+                const after = Number(u.searchParams.get('afterBlockId') ?? -1);
+                out = [...acti.blocks.keys()].filter(id => id > after).sort((a, b) => a - b).slice(0, Number(u.searchParams.get('count')));
+            } else if (u.pathname.endsWith('/byBlocks')) out = JSON.parse(body).blockIds.flatMap(id => acti.blocks.get(id) || []);
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify(out));
+        });
+        return;
+    }
     if (req.url.includes('GetEvents')) {
         server.lastEvents = req.url;
         res.writeHead(200, { 'content-type': 'application/json' });
@@ -46,7 +66,7 @@ function folder(points = []) {
     return dir;
 }
 // this computer's environment without any feed settings, so every scenario sets exactly its own
-const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('TRACK_FEED_')));
+const CLEAN_ENV = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith('TRACK_FEED_') && !k.startsWith('ACTISENSE_')));
 function run(dir, env, script = 'scripts/fetch-track.mjs', args = []) {
     return new Promise(resolve => {
         execFile(process.execPath, [path.join(root, script), ...args], { cwd: dir, env: { ...CLEAN_ENV, ...env } },
@@ -58,6 +78,32 @@ const raw = dir => readFileSync(path.join(dir, 'data/track.json'), 'utf8');
 const YB_ENV = { TRACK_FEED_TYPE: 'yb', TRACK_FEED_URL: 'https://app.yb.tl/milan', TRACK_FEED_API: `${BASE}/APIX/Blog/GetPositions` };
 /** the Action's next step: a file that fails the check is never committed */
 const checkData = async dir => { const r = await run(dir, {}, "scripts/check-data.mjs", ["data"]); if (r.code) {console.error(r.out);} return r.code === 0; };
+
+
+// NMEA 2000 messages the way ActisenseCloud returns them: 129029 (GNSS position with GPS time), 129026 (course, speed)
+function gnss(t, lat, lon, block) {
+    const b = Buffer.alloc(43, 0xff);
+    b[0] = 1; b.writeUInt16LE(Math.floor(t / 86400e3), 1); b.writeUInt32LE(Math.round((t % 86400e3) * 10), 3);
+    b.writeBigInt64LE(BigInt(Math.round(lat * 1e7)) * 1000000000n, 7); b.writeBigInt64LE(BigInt(Math.round(lon * 1e7)) * 1000000000n, 15);
+    b[31] = 0x13;
+    return { pgn: 129029, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
+}
+function cogsog(t, deg, kn, block) {
+    const b = Buffer.alloc(8, 0xff);
+    b[0] = 1; b[1] = 0xfc; b.writeUInt16LE(Math.round((deg * Math.PI / 180) * 1e4), 2); b.writeUInt16LE(Math.round((kn / 1.943844) * 100), 4);
+    return { pgn: 129026, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
+}
+/** a minute of the boat's network: positions every 10 s along a line, course 240°, 6 knots, plus some other message */
+function minute(id, t0) {
+    const msgs = [{ pgn: 127245, block_id: id, timestamp: 0, unix_timestamp: t0, payload: 'AAAAAAAAAAA=' }];
+    for (let s = 0; s < 60; s += 10) {
+        const t = t0 + s * 1e3;
+        msgs.push(gnss(t, 42.8 - (t - START) / 3.6e8, -11 - (t - START) / 3.6e8, id), cogsog(t, 240, 6, id));
+    }
+    return msgs;
+}
+const ACTI_ENV = { ACTISENSE_TOKEN: 'at_test', ACTISENSE_API: `${BASE}/api/v2`, TRACK_FEED_TYPE: 'yb', TRACK_FEED_URL: 'https://app.yb.tl/milan' };
+const actiRace = dir => writeFileSync(path.join(dir, 'data/race.json'), JSON.stringify({ ...race, feed: { type: 'actisense', device: 'W2K-1' } }));
 
 const results = [];
 async function scenario(name, fn) {
@@ -536,6 +582,56 @@ await scenario('F34 ranking that makes no sense (rank 0, or above the class size
         assert.notEqual(r.code, 0, JSON.stringify(bad));
         assert.equal(readFileSync(path.join(dir, 'data/ranking.json'), 'utf8'), before);
     }
+});
+
+await scenario('F40 ActisenseCloud, first run: the newest blocks, decoded (GPS time, place, knots, course), one position per 5 minutes; race.json "feed" beats the old YB variables', async () => {
+    const dir = folder(); actiRace(dir);
+    acti.blocks = new Map(); acti.calls = [];
+    for (let i = 0; i < 12; i++) acti.blocks.set(1000 + i * 3, minute(1000 + i * 3, NOW - 2 * H + i * 60e3));
+    acti.latest = [...acti.blocks.keys()].reverse();
+    const r = await run(dir, ACTI_ENV);
+    assert.equal(r.code, 0, r.out);
+    assert.equal(acti.auth, 'Bearer at_test');
+    assert.ok(acti.calls.some(c => c.includes('/devices/W2K-1/rawData/latestBlocks?count=50')), acti.calls.join(' '));
+    assert.ok(!acti.calls.some(c => c.includes('GetPositions')), 'the YB variables are not used');
+    const pts = trackOf(dir).points;
+    assert.ok(pts.length >= 2 && pts.length <= 4, `12 minutes → 2 to 4 positions, got ${pts.length}`);
+    assert.equal(pts[0].sog, 6); assert.equal(pts[0].cog, 240);
+    assert.ok(Math.abs(Date.parse(pts[0].t) - (NOW - 2 * H)) < 5 * 60e3, pts[0].t);
+    assert.ok(Math.abs(pts[0].lat - (42.8 - (Date.parse(pts[0].t) - START) / 3.6e8)) < 1e-4, `${pts[0].lat}`);
+    assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'data/actisense.json'), 'utf8')), { device: 'W2K-1', after: 1033 });
+    assert.ok(await checkData(dir));
+});
+await scenario('F41 ActisenseCloud, next runs: carries on after the last block (in pages), takes the backlog after a time offline (older than our newest), nothing twice', async () => {
+    const dir = folder(); actiRace(dir);
+    writeFileSync(path.join(dir, 'data/actisense.json'), JSON.stringify({ device: 'W2K-1', after: 1033 }));
+    acti.blocks = new Map(); acti.calls = [];
+    acti.blocks.set(1000, minute(1000, NOW - 9 * H));
+    acti.blocks.set(2000, minute(2000, NOW - H));
+    // the backlog arrives after the newest: an hour offline, uploaded later
+    for (let i = 0; i < 60; i += 5) acti.blocks.set(2001 + i, minute(2001 + i, NOW - 3 * H + i * 60e3));
+    const r = await run(dir, ACTI_ENV);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(acti.calls.some(c => c.includes('/rawData/blocks?afterBlockId=1033&count=500')), acti.calls.join(' '));
+    const t = trackOf(dir).points.map(p => Date.parse(p.t));
+    assert.ok(!t.some(x => x < NOW - 8 * H), 'block 1000 was read before (it is before the cursor)');
+    assert.ok(t.some(x => x > NOW - 70 * 60e3), 'the newest position');
+    assert.ok(t.filter(x => x > NOW - 3.1 * H && x < NOW - 1.9 * H).length >= 10, 'the backlog, every 5 minutes');
+    assert.deepEqual(t, [...t].sort((a, b) => a - b), 'in time order');
+    const again = raw(dir);
+    const r2 = await run(dir, ACTI_ENV);
+    assert.equal(r2.code, 0, r2.out);
+    assert.equal(raw(dir), again, 'the second run finds nothing new');
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'data/actisense.json'), 'utf8')).after, 2056);
+    assert.ok(await checkData(dir));
+});
+await scenario('F42 ActisenseCloud without the secret ACTISENSE_TOKEN: a clear error, nothing written', async () => {
+    const dir = folder(); actiRace(dir); const before = raw(dir);
+    const r = await run(dir, { ...ACTI_ENV, ACTISENSE_TOKEN: '' });
+    assert.notEqual(r.code, 0);
+    assert.match(r.out, /ACTISENSE_TOKEN is missing/);
+    assert.equal(raw(dir), before);
+    assert.ok(!existsSync(path.join(dir, 'data/actisense.json')));
 });
 
 server.close();

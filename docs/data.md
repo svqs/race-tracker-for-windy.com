@@ -122,6 +122,25 @@ Set the feed in the repository: **Settings → Secrets and variables → Actions
 
 Without `TRACK_FEED_TYPE` the Action does nothing, and the track is updated by hand.
 
+### The boat's own gateway: ActisenseCloud (Koen, from 8 Dec 2026)
+
+Koen's support boat has an Actisense W2K-2 gateway that uploads the boat's NMEA 2000 network to ActisenseCloud. In
+race.json:
+
+```json
+"feed": { "type": "actisense", "device": "W2K-348447" }
+```
+
+This comes before the variables above (which still hold Milan's YB tracker). The token goes in the **secret**
+`ACTISENSE_TOKEN` (ActisenseCloud console, https://app.acti-cloud.com/console → Settings → API Tokens; it starts with
+`at_`). `scripts/actisense.mjs` reads every block that reached the cloud since the last run (the first run: the newest
+50), takes the position (PGN 129029 with GPS time, or 129025) and the speed and course (129026), and keeps one position
+per 5 minutes (one an hour until 6 hours before the start). The last block read is kept in `data/actisense.json`, so
+the backlog the gateway uploads after a time offline comes in too. ActisenseCloud keeps raw data for 7 days.
+
+On the boat: upload every 60 seconds while moving (console → the device → Configuration), and a micro SD card in the
+W2K-2 so it keeps days of data while offline (Actisense support, 8 Dec 2026). API: https://app.acti-cloud.com/swagger.
+
 ### How often it runs
 
 The schedule is `7,22,37,52 * * * *`: every 15 minutes, at minutes 7, 22, 37 and 52. GitHub starts scheduled runs on a
@@ -202,7 +221,8 @@ the sandbox shows it with `?draft=<name>` (e.g. http://localhost:8765/harness/in
 3. Set the new feed in the repository's Actions variables. Until there is one, `"feed": "off"` in race.json stops
    the Action from reading the old race's feed into the new track; remove it once the new feed is set.
    (Done for Koen on 2 Dec 2026: Milan's race is in `data/archive/milan-rdr-2026/`, `"feed": "off"` until Koen's
-   tracker is known; Milan's feed was YB, `TRACK_FEED_TYPE` `yb`, still set in the variables.)
+   tracker is known; Milan's feed was YB, `TRACK_FEED_TYPE` `yb`, still set in the variables. Koen's feed is the
+   boat's Actisense gateway, set in race.json itself: see "The boat's own gateway" above.)
 4. Change the plugin's `title` and `description` in `src/pluginConfig.ts`, bump the version and publish.
    Only the title in Windy's plugin list needs a new version; the plugin reads everything else from `race.json`.
    (A plugin that knows `start.confirmed` and `words`, 1.2.10 or later, must be published before a race that uses them;

@@ -72,6 +72,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   with `"feed": "off"` because the Actions variables still hold Milan's YB feed (remove it once Koen's tracker is set).
   Milan's Route du Rhum is kept in `data/archive/milan-rdr-2026/` (race, track, ranking, videos, photos); `npm start`
   still makes its made-up day 4 from there. `npm run start:real` shows the live data (Koen) in developer mode.
+- **Koen's feed: the support boat's Actisense gateway** (owner, 8 Dec): race.json `"feed": { "type": "actisense",
+  "device": "W2K-348447" }` (beats the YB variables), token in the secret `ACTISENSE_TOKEN`; `scripts/actisense.mjs`
+  decodes PGN 129029/129025/129026 from ActisenseCloud's raw blocks, one position per 5 minutes, cursor in
+  `data/actisense.json`. See docs/data.md, "The boat's own gateway".
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

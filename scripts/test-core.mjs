@@ -1,6 +1,7 @@
 // Unit checks for reading the data and working out the race: node scripts/test-core.mjs
 import assert from 'node:assert/strict';
 import { loadLib } from './lib.mjs';
+import { decode, positions } from './actisense.mjs';
 
 const L = await loadLib();
 const start = Date.parse('2026-11-01T12:02:00Z');
@@ -78,4 +79,16 @@ assert.deepEqual(L.fromWindy({}), { wind: 'kt', dist: 'nm', height: 'm', temp: '
 const gc = L.greatCircle(race.start, race.finish, 10);
 assert.equal(gc.length, 11);
 assert.ok(gc[5][0] > (48.68 + 16.22) / 2, 'the shortest way bends north');
+
+// ActisenseCloud: real messages from the support boat's W2K-2 gateway (7 Dec 2026, off Cape Finisterre)
+const ACTI = [{"pgn": 129029, "block_id": 4592932, "timestamp": 257156305, "unix_timestamp": 1796641668797, "payload": "5TpRsvzZFwBGMixh2/AFAA4oHOD1ef6gkQIDAAAAABP8GDkA/388FAAAAA=="}, {"pgn": 129025, "block_id": 4592932, "timestamp": 257156603, "unix_timestamp": 1796641668797, "payload": "1QeEGeLKdPk="}, {"pgn": 129026, "block_id": 4592932, "timestamp": 257156601, "unix_timestamp": 1796641668797, "payload": "//yFo78A//8="}, {"pgn": 130306, "block_id": 4592932, "timestamp": 257156690, "unix_timestamp": 1796641668797, "payload": "AMQBA9X6//8="}];
+const gps = decode(ACTI[0]);
+assert.equal(new Date(gps.t).toISOString(), '2026-12-07T11:06:56.197Z', '129029: GPS time');
+assert.ok(Math.abs(gps.lat - 42.8083175) < 1e-6 && Math.abs(gps.lon + 10.9786373) < 1e-6, '129029: place');
+const rapid = decode(ACTI[1]);
+assert.ok(Math.abs(rapid.lat - 42.8083157) < 1e-6 && Math.abs(rapid.lon + 10.9786398) < 1e-6, '129025: place');
+const cs = decode(ACTI[2]);
+assert.ok(Math.abs(cs.sog - 3.71) < 0.01 && Math.abs(cs.cog - 239.8) < 0.1, `129026: ${cs.sog} kn, ${cs.cog}°`);
+assert.equal(decode(ACTI[3]), null, 'other messages are skipped');
+assert.deepEqual(positions(ACTI), [{ t: gps.t, lat: 42.80832, lon: -10.97864, sog: 3.7, cog: 240 }], 'GNSS first, with the nearest speed and course');
 console.log('core checks pass');

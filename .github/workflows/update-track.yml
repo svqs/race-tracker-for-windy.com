@@ -36,6 +36,8 @@ jobs:
                   TRACK_FEED_PASSWORD: ${{ secrets.TRACK_FEED_PASSWORD }}
                   TRACK_FEED_EVENT: ${{ vars.TRACK_FEED_EVENT }}
                   TRACK_FEED_SPEED: ${{ vars.TRACK_FEED_SPEED }}
+                  # race.json "feed": { "type": "actisense", "device": … }: the boat's gateway through ActisenseCloud
+                  ACTISENSE_TOKEN: ${{ secrets.ACTISENSE_TOKEN }}
                   OFFICIAL_CHECK: ${{ vars.OFFICIAL_CHECK }}
                   # the race tracker backup fills holes in the feed (scripts/fetch-track.mjs); "off" switches it off
                   OFFICIAL_BACKUP: ${{ vars.OFFICIAL_BACKUP }}

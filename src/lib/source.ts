@@ -8,7 +8,10 @@
 import { readRace, readTrack, trackUrl, withRanking, withVideos } from './data';
 import type { RaceInfo, RaceTrack } from './types';
 
-export const DATA_URL = 'https://raw.githubusercontent.com/svqs/Race-Tracker-for-Windy.com/main/data/race.json';
+/** the private test plugin (scripts/build-test.mjs) reads data/test/ instead: the same files, its own race */
+const EDITION: string = '__RACETRACK_EDITION__';
+export const TEST_EDITION = EDITION === 'test';
+export const DATA_URL = `https://raw.githubusercontent.com/svqs/Race-Tracker-for-Windy.com/main/data/${TEST_EDITION ? 'test/' : ''}race.json`;
 /**
  * While you work on the plugin (npm start, loaded in Windy's developer mode), it reads a made-up race from this
  * computer instead (data/sample/, written fresh by scripts/make-sample.mjs on every npm start), so there is a boat
@@ -20,7 +23,7 @@ export const DEV_DATA_URL = 'https://localhost:9999/data/sample/race.json';
 export const defaultDataUrl = (): string => (DEV ? DEV_DATA_URL : DATA_URL);
 
 // the sample race never mixes with the real one in Windy's storage
-const CACHE_KEY = DEV ? 'racetrack-dev-last' : 'racetrack-last';
+const CACHE_KEY = DEV ? 'racetrack-dev-last' : TEST_EDITION ? 'racetrack-test-last' : 'racetrack-last';
 export interface Loaded { race: RaceInfo; track: RaceTrack; at: number }
 
 /** GitHub keeps files for a few minutes; a new address every 2 minutes asks for a fresh copy */

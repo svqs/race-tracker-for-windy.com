@@ -138,6 +138,15 @@ This comes before the variables above (which still hold Milan's YB tracker). The
 per 5 minutes (one an hour until 6 hours before the start). The last block read is kept in `data/actisense.json`, so
 the backlog the gateway uploads after a time offline comes in too. ActisenseCloud keeps raw data for 7 days.
 
+Each position also carries what the boat's instruments measured in those 5 minutes (when they did): `tws` true wind
+speed (knots, over the ground: worked out from the apparent wind, the heading and the course and speed), `twd` where it
+comes from (°), `gust` the strongest of those minutes (knots), `hdg` heading (° true), `stw` speed through water
+(knots), `sea` sea temperature (°C). The dashboard shows them (AGENTS.md, "Measured on the boat").
+
+**The private test plugin** reads `data/test/` (race.json with this feed and `"from": "oldest"`: the first runs read
+everything ActisenseCloud still keeps, 600 blocks a run; track.json; actisense.json). update-track runs it as its own
+step after the public positions; it never holds them up.
+
 On the boat: upload every 60 seconds while moving (console → the device → Configuration), and a micro SD card in the
 W2K-2 so it keeps days of data while offline (Actisense support, 8 Dec 2026). API: https://app.acti-cloud.com/swagger.
 

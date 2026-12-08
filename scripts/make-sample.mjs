@@ -43,7 +43,10 @@ if (scenario === 'koen-live') {
         const [lat, lon] = along(km);
         const zig = step ? Math.sin(t / 2.2e6) * 0.05 : 0;
         const kn = step ? (step / 1.852) / 0.25 : 0;
-        points.push({ t: new Date(t).toISOString(), lat: +(lat + zig).toFixed(4), lon: +(lon - zig).toFixed(4), sog: +kn.toFixed(1), cog: null });
+        // the boat's own instruments (made up: trade winds from the east-north-east, warmer water further west)
+        const tws = 15 + 4 * Math.sin(t / 9e6) + 2 * Math.sin(t / 2.1e6);
+        points.push({ t: new Date(t).toISOString(), lat: +(lat + zig).toFixed(4), lon: +(lon - zig).toFixed(4), sog: +kn.toFixed(1), cog: null,
+            hdg: 255, stw: +(kn * 0.95).toFixed(1), tws: +tws.toFixed(1), twd: Math.round(65 + 15 * Math.sin(t / 2e7)), gust: +(tws * 1.25).toFixed(1), sea: +(21 + km / 1500).toFixed(1) });
     };
     NM.forEach((nm, d) => {
         const dayKm = nm * 1.852;

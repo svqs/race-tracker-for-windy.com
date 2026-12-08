@@ -1,0 +1,110 @@
+{
+    "athlete": {
+        "name": "Koen Darras",
+        "short": "Koen",
+        "boat": "Kiteboard",
+        "boatName": "",
+        "country": "Belgium",
+        "tagline": "Windy athlete",
+        "flag": "BE",
+        "photo": "../koen.jpg",
+        "background": "",
+        "url": "",
+        "links": [
+            {
+                "label": "Instagram",
+                "url": "https://www.instagram.com/koendarras/"
+            }
+        ]
+    },
+    "race": {
+        "name": "Atlantic Kite Crossing · test",
+        "short": "Atlantic Kite Crossing",
+        "url": "",
+        "about": "",
+        "links": []
+    },
+    "start": {
+        "name": "Galicia",
+        "lat": 42.8,
+        "lon": -10.98,
+        "time": "2026-12-01T00:00:00Z",
+        "confirmed": true
+    },
+    "finish": {
+        "name": "Tenerife",
+        "lat": 28.4636,
+        "lon": -16.2518
+    },
+    "status": "racing",
+    "endTime": null,
+    "source": "Koen’s GPS tracker",
+    "track": "track.json",
+    "words": {
+        "soonTitle": "Soon over the Atlantic",
+        "soonText": "{short} leaves {place} when the trade winds allow, around {day}.",
+        "notStarted": "The crossing hasn’t started yet",
+        "noPosYet": "The crossing has started. {short}’s first position shows up here soon.",
+        "actWhole": "Whole route",
+        "actWholeBefore": "The route",
+        "cardWhole": "Whole route",
+        "statTime": "Crossing time",
+        "retired": "Stopped the crossing",
+        "waitText": "The track shows up here and on the map once {short} is out on the water.",
+        "trackEmpty": "No positions yet. They show up here once the crossing starts.",
+        "aboutRace": "The crossing",
+        "loading": "Loading the crossing…",
+        "loadErrorEmpty": "Couldn’t load the crossing. Check your connection and try again.",
+        "videoTitle": "From the Atlantic",
+        "videoWatch": "Watch video updates from the Atlantic",
+        "credits": "Forecast by ECMWF on Windy. Positions from Koen’s GPS tracker.",
+        "watch_waves": "Out on the open Atlantic the waves build over thousands of kilometres.",
+        "boatTitle": "Out on the water",
+        "watchTitle": "The weather he’ll cross",
+        "actTeaser": "About the crossing"
+    },
+    "follow": [
+        {
+            "name": "Windy.com",
+            "links": [
+                {
+                    "label": "Instagram",
+                    "url": "https://www.instagram.com/windy_forecast/"
+                },
+                {
+                    "label": "Facebook",
+                    "url": "https://www.facebook.com/windyforecast"
+                }
+            ]
+        }
+    ],
+    "watch": [
+        {
+            "layer": "dustsm",
+            "text": "Between the Canaries and Cape Verde the wind carries sand off the Sahara."
+        },
+        {
+            "layer": "gust",
+            "text": "Around Cape Verde the islands break the trade wind into gusts."
+        },
+        {
+            "layer": "waves",
+            "text": "On the open Atlantic they build over thousands of kilometres."
+        },
+        {
+            "layer": "rain",
+            "text": "Near the Caribbean: sudden wind shifts and heavy rain."
+        },
+        {
+            "layer": "wind",
+            "text": "The northeast trade winds: he leaves when they settle in."
+        }
+    ],
+    "layout": "dashboard",
+    "feed": {
+        "type": "actisense",
+        "device": "W2K-348447",
+        "from": "oldest"
+    },
+    "_test": "The test plugin's data (windy-plugin-racetrack-test): the support boat's real positions and instruments on its way to Tenerife, shown as a crossing so the live dashboard can be tried. Not read by the public plugin."
+}

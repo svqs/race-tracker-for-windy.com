@@ -26,10 +26,11 @@
 import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { readOfficial, gate, compare } from './official.mjs';
-import { readActisense, thin } from './actisense.mjs';
+import { readActisense, points as toPoints } from './actisense.mjs';
 
 const FILE = process.argv[2] || 'data/track.json';
-const race = JSON.parse(readFileSync('data/race.json', 'utf8'));
+// race.json next to track.json: data/race.json, or data/test/race.json for the test plugin
+const race = JSON.parse(readFileSync(join(dirname(FILE), 'race.json'), 'utf8'));
 // race.json "feed": "off": the repository's feed belongs to someone else (the race before), so nothing is read until
 // the new athlete's tracker is set in the Actions variables and "feed" is removed (owner, 2 Dec: Milan → Koen)
 if (race.feed === 'off') {
@@ -162,12 +163,14 @@ async function actisense() {
     let state = {};
     try { state = JSON.parse(readFileSync(stateFile, 'utf8')); } catch { state = {}; }
     const cursor = state.device === url && Number.isFinite(state.after) ? state.after : null;
-    const r = await readActisense({ device: url, token: process.env.ACTISENSE_TOKEN || '', cursor, base: process.env.ACTISENSE_API || undefined });
+    const r = await readActisense({ device: url, token: process.env.ACTISENSE_TOKEN || '', cursor, from: feedOf?.from,
+        base: process.env.ACTISENSE_API || undefined, maxBlocks: Number(process.env.ACTISENSE_MAX_BLOCKS) || undefined });
     // only after the read worked: a failed run reads the same blocks again next time
     if (r.cursor !== null && r.cursor !== cursor) writeFileSync(stateFile, `${JSON.stringify({ device: url, after: r.cursor }, null, 4)}\n`);
-    const first = cursor === null ? Math.min(Date.parse(race.start.time) - 6 * 3600e3, Date.now() - 24 * 3600e3) : -Infinity;
-    const kept = thin(r.points.filter(p => p.t >= first), points, Date.parse(race.start.time));
-    console.log(`ActisenseCloud ${url}: ${r.blocks} new block(s), ${r.points.length} position(s) in them, ${kept.length} kept.`);
+    // the first time (unless "from": "oldest"): nothing older than the last day or 6 hours before the start
+    const first = cursor === null && feedOf?.from !== 'oldest' ? Math.min(Date.parse(race.start.time) - 6 * 3600e3, Date.now() - 24 * 3600e3) : -Infinity;
+    const kept = toPoints(r.samples.filter(s => s.t >= first), points, Date.parse(race.start.time));
+    console.log(`ActisenseCloud ${url}: ${r.blocks} new block(s), ${r.samples.length} reading(s) in them, ${kept.length} new position(s).`);
     return kept;
 }
 actisense.backfill = true;

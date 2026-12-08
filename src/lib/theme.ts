@@ -27,6 +27,9 @@ export const THEME = {
     // the forecast card: Windy's dark content (docs.windy-plugins.com/styles: @color-gray-dark bg, @color-gray-light text,
     // @color-gray lines, @color-orange for UI elements, @color-orange-light for icons)
     condBg: '#4d4d4d', condLine: '#6b6b6b', condText: '#e5e5e5', condSub: 'rgba(229, 229, 229, 0.62)', condChip: '#d49500', condChipText: '#ffffff', condIcon: '#ffe3a1',
+    // measured on the boat (its own instruments): Windy red, so it never looks like a forecast (owner, 8 Dec: "windy red
+    // would be nice somewhere"); a soft tint for its tag
+    onBoard: '#e4473d', onBoardSoft: 'rgba(228, 71, 61, 0.16)', onBoardLight: '#ff9d94',
     uGround: '#2e2e2e', uCard: '#3c3c3c', uLine: '#4d4d4d', uText: '#f8f8f8', uSub: '#b0b0b0',
     uOutline: '#5a5a5a', uInk: '#1c1c1c', uQuiet: '#7a7a7a', uHoverBg: '#424242', uHoverLine: '#777777', star: '#d49500',
     // big action buttons

@@ -59,7 +59,13 @@ export default {
             name: 'racetrack-dev-flag',
             transform(code, id) {
                 if (!id.endsWith('/src/lib/source.ts')) {return null;}
-                return { code: code.replace("'__RACETRACK_DEV__'", process.env.SERVE !== 'false' && process.env.REAL_DATA !== '1' ? "'true'" : "'false'"), map: null };
+                return {
+                    code: code
+                        .replace("'__RACETRACK_DEV__'", process.env.SERVE !== 'false' && process.env.REAL_DATA !== '1' ? "'true'" : "'false'")
+                        // the private test plugin (scripts/build-test.mjs) reads its own data: data/test/race.json
+                        .replace("'__RACETRACK_EDITION__'", process.env.RT_EDITION === 'test' ? "'test'" : "'public'"),
+                    map: null,
+                };
             },
         },
         rollupSvelte({

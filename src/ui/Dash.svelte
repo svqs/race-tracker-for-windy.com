@@ -66,8 +66,13 @@
                 <button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button>
             </span>
             <span class="big">
-                <span class="bv"><b>{ headValue }</b><small>{ condUnit(open) }</small><span class="avgtag"><i></i>{ W.dashAvgLine }</span></span>
-                <span class="bt"><b class:past={ cur !== null }>{ cur !== null && chart ? when(chart.ts[cur]) : W.dashNow }</b>{#if spread}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
+                {#if pastPick}
+                    <span class="bv"><b>{ open === 'waves' ? pastPick.v.toFixed(1) : Math.round(pastPick.v) }</b><small>{ condUnit(open) }</small><span class="avgtag ob"><i></i>{ W.dashMeasured }</span></span>
+                    <span class="bt"><b class="past">{ when(pastPick.t) }</b></span>
+                {:else}
+                    <span class="bv"><b>{ headValue }</b><small>{ condUnit(open) }</small><span class="avgtag"><i></i>{ W.dashAvgLine }</span></span>
+                    <span class="bt"><b class:past={ cur !== null }>{ cur !== null && chart ? when(chart.ts[cur]) : W.dashNow }</b>{#if spread}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
+                {/if}
             </span>
             <span class="pick">
                 <span class="sel">{ fill(W.dashModels, { n: chartLines.length }) }</span>
@@ -75,7 +80,8 @@
             </span>
             {#if chart && chartLines.length}
                 <ModelChart { W } ts={ chart.ts } models={ chartLines } label={ condLabel(open) } unit={ condUnit(open) } digits={ open === 'waves' ? 1 : 0 }
-                    lat={ here.lat } lon={ here.lon } { cur } on:cursor={ e => (cur = e.detail) } />
+                    lat={ here.lat } lon={ here.lon } { cur } on:cursor={ e => (cur = e.detail) }
+                    measured={ measuredLine } measuredLabel={ W.dashMeasured } on:past={ e => (pastPick = e.detail) } />
             {:else}
                 <small class="sub">{ chartLoading ? '…' : W.dashForecastNone }</small>
             {/if}
@@ -86,9 +92,46 @@
                 <button class="tile" on:click={ () => toggle(c) }>
                     <span class="tl1">{ condLabel(c) }<Chev /></span>
                     <span class="tv"><b>{ condNow(c) }</b><small>{ condUnit(c) }</small></span>
+                    {#if board}<small class="src" class:ob={ measuredNow(c) !== null }>{#if measuredNow(c) !== null}<i></i>{ W.dashOnBoard }{:else}{ W.dashForecast }{/if}</small>{/if}
                 </button>
             {/each}
         </div>
+    {/if}
+
+    <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec), Windy red -->
+    {#if board && open === 'board'}
+        <div class="more">
+            <span class="ch"><small class="obh"><i class="live"></i>{ W.dashBoat } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="big">
+                <span class="bv"><b>{ board.on?.tws !== null && board.on?.tws !== undefined ? Math.round(toWind(board.on.tws, speedUnit(S.wind))) : '–' }</b><small>{ windLabel(speedUnit(S.wind)) }</small>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span><small>{ dirName(board.on.twd) }</small>{/if}</span>
+            </span>
+            {#if spark}
+                <small class="lbl">{ W.dashBoatWind }</small>
+                <span class="sparkw"><small class="sparkmax">{ spark.max } { windLabel(speedUnit(S.wind)) }</small>
+                <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label={ W.dashBoatWind }>
+                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(228, 71, 61, 0.16))" />{/if}
+                    <path d={ spark.line } stroke="var(--rt-onBoard, #e4473d)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                </svg></span>
+                <span class="sparkx"><small>{ hhmm(spark.from, here.lon) }</small><small>{ W.dashNow }</small></span>
+            {/if}
+            <span class="rows">
+                {#if gustHour !== null}<span><span>{ W.dashGustHour }</span><b>{ Math.round(toWind(gustHour, speedUnit(S.wind))) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
+                {#if board.on?.stw !== null && board.on?.stw !== undefined}<span><span>{ W.dashStw }</span><b>{ fmtSpeed(board.on.stw, S.wind) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
+                {#if board.sog !== null}<span><span>{ W.dashSog }</span><b>{ fmtSpeed(board.sog, S.wind) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
+                {#if board.on?.hdg !== null && board.on?.hdg !== undefined}<span><span>{ W.dashHeading }</span><b>{ dirName(board.on.hdg) } { Math.round(board.on.hdg) }°</b></span>{/if}
+                {#if board.on?.sea !== null && board.on?.sea !== undefined}<span><span>{ W.dashSea }</span><b>{ fmtTemp(board.on.sea, S.temp) }</b></span>{/if}
+                <span><span>{ W.dashLastReading }</span><b>{ hhmm(board.t, here.lon) }</b></span>
+            </span>
+        </div>
+    {:else if board}
+        <button class="obc" on:click={ () => toggle('board') }>
+            <span class="tl1"><i class="live"></i>{ W.dashBoat }<small>· { boardAgo }</small><Chev /></span>
+            <span class="three">
+                <span><small>{ W.dashWindFrom }</small><b>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow sm" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span>{ dirName(board.on.twd) }{:else}–{/if}</b></span>
+                <span><small>{ W.dashSea }</small><b>{ board.on?.sea !== null && board.on?.sea !== undefined ? fmtTemp(board.on.sea, S.temp) : '–' }</b></span>
+                <span><small>{ W.dashBoatSpeed }</small><b>{ board.sog !== null ? fmtSpeed(board.sog, S.wind) : '–' } <small>{ windLabel(speedUnit(S.wind)) }</small></b></span>
+            </span>
+        </button>
     {/if}
 
     <!-- the last 7 days: a circle a day, bigger the further he got; the best day orange, today white -->
@@ -182,7 +225,7 @@
     import { sunTimes } from '../lib/sun';
     import { modelsAt } from '../lib/forecast';
     import { dirName, fmtPosition } from '../lib/geo';
-    import { fmtDist, distLabel, fmtSpeed, windLabel, speedUnit, toWind } from '../lib/units';
+    import { fmtDist, distLabel, fmtSpeed, fmtTemp, windLabel, speedUnit, toWind } from '../lib/units';
     import ModelChart from './ModelChart.svelte';
     import Chev from './Chev.svelte';
     import type { RaceInfo, TrackPoint, Hour, Settings } from '../lib/types';
@@ -199,7 +242,7 @@
     export let here: { lat: number; lon: number };
     export let now = Date.now();
 
-    type Open = null | 'route' | 'wind' | 'gust' | 'waves' | 'week' | 'today' | 'kite';
+    type Open = null | 'route' | 'wind' | 'gust' | 'waves' | 'week' | 'today' | 'kite' | 'board';
     const CONDS: ('wind' | 'gust' | 'waves')[] = ['wind', 'gust', 'waves'];
     const dispatch = createEventDispatcher<{ pick: { p: TrackPoint; label: string } | null }>();
     let open: Open = null;
@@ -292,8 +335,10 @@
     const condLabel = (c: string): string => (c === 'wind' ? W.dashWind : c === 'gust' ? W.dashGusts : W.dashWaves);
     const condUnit = (c: string | null): string => (c === 'waves' ? (S.height === 'ft' ? 'ft' : 'm') : windLabel(speedUnit(S.wind)));
     const height = (m: number): number => (S.height === 'ft' ? m * 3.28084 : m);
-    const condNow = (c: string): string => {
-        const v = c === 'wind' ? windNow?.wind : c === 'gust' ? windNow?.gust : windNow?.waves;
+    // reactive, so the tiles follow new readings, the forecast and the units
+    $: condNow = (c: string): string => {
+        void S; void windNow;
+        const v = measuredNow(c) ?? (c === 'wind' ? windNow?.wind : c === 'gust' ? windNow?.gust : windNow?.waves);
         if (v === null || v === undefined) {return '–';}
         return c === 'waves' ? height(v).toFixed(1) : String(Math.round(toWind(v, speedUnit(S.wind))));
     };
@@ -332,6 +377,66 @@
         const d = Math.max(...v) - Math.min(...v);
         return open === 'waves' ? `${d.toFixed(1)} ${condUnit(open)}` : `${Math.max(1, Math.round(d))} ${condUnit(open)}`;
     })();
+
+    /* ---------- measured on the boat ---------- */
+    // the newest position with readings from the boat's instruments, while it's fresh (under 90 minutes old)
+    $: board = (() => {
+        for (let i = points.length - 1; i >= 0; i--) {
+            const p = points[i];
+            if (p.on && (p.on.tws !== null || p.on.sea !== null)) {return now - p.t < 90 * 60e3 ? p : null;}
+            if (now - p.t > 90 * 60e3) {return null;}
+        }
+        return null;
+    })();
+    $: boardAgo = board ? (now - board.t < 2 * 60e3 ? W.dashJustNow : fill(W.dashAgo, { time: dur(now - board.t) })) : '';
+    /** the strongest gust in the last hour before the newest reading */
+    $: gustHour = board ? (() => {
+        const g = points.filter(p => p.t > board.t - 3600e3 && p.t <= board.t).map(p => p.on?.gust ?? p.on?.tws ?? null).filter((x): x is number => x !== null);
+        return g.length ? Math.max(...g) : null;
+    })() : null;
+    /** wind and gusts measured now (m/s), or null: then the tile shows the forecast */
+    $: measuredNow = (c: string): number | null => {
+        if (!board?.on) {return null;}
+        return c === 'wind' ? board.on.tws : c === 'gust' ? gustHour : null;
+    };
+    // the measured wind, half-hour averages (gusts: the strongest) for the last day, in the shown unit: red in the chart
+    $: measuredLine = (() => {
+        if (!board || (open !== 'wind' && open !== 'gust')) {return [];}
+        const out: { t: number; v: number }[] = [];
+        const from = now - 26 * 3600e3;
+        const buckets = new Map<number, number[]>();
+        for (const p of points) {
+            if (p.t < from || !p.on) {continue;}
+            const v = open === 'gust' ? p.on.gust ?? p.on.tws : p.on.tws;
+            if (v === null) {continue;}
+            const k = Math.floor(p.t / 1800e3);
+            if (!buckets.has(k)) {buckets.set(k, []);}
+            buckets.get(k)?.push(v);
+        }
+        for (const [k, vs] of [...buckets.entries()].sort((a, b) => a[0] - b[0])) {
+            const v = open === 'gust' ? Math.max(...vs) : vs.reduce((a, b) => a + b, 0) / vs.length;
+            out.push({ t: k * 1800e3 + 900e3, v: toWind(v, speedUnit(S.wind)) });
+        }
+        return out;
+    })();
+    let pastPick: { t: number; v: number } | null = null;
+    $: if (open !== 'wind' && open !== 'gust') {pastPick = null;}
+    // the last 24 hours of wind on the boat: a red line (half-hour averages) over a soft band up to the gusts
+    $: spark = board && open === 'board' ? (() => {
+        const from = now - 24 * 3600e3;
+        const pts = points.filter(p => p.t >= from && p.on && p.on.tws !== null);
+        if (pts.length < 3) {return null;}
+        const u = (v: number) => toWind(v, speedUnit(S.wind));
+        const max = Math.max(...pts.map(p => u(p.on?.gust ?? p.on?.tws ?? 0)), 1);
+        const top = Math.ceil(max / 5) * 5;
+        const x = (t: number) => ((t - from) / (now - from)) * 300;
+        const yv = (v: number) => 66 - (v / top) * 60;
+        let line = '';
+        pts.forEach((p, i) => { line += `${i && p.t - pts[i - 1].t <= 2 * 3600e3 ? ' L' : 'M'}${x(p.t).toFixed(1)} ${yv(u(p.on?.tws ?? 0)).toFixed(1)}`; });
+        const gs = pts.filter(p => p.on?.gust !== null);
+        const gust = gs.length > 2 ? `M${x(gs[0].t).toFixed(1)} 66 ${gs.map(p => `L${x(p.t).toFixed(1)} ${yv(u(p.on?.gust ?? 0)).toFixed(1)}`).join(' ')} L${x(gs[gs.length - 1].t).toFixed(1)} 66 Z` : '';
+        return { line, gust, from: pts[0].t, max: top };
+    })() : null;
 
     /* ---------- little helpers ---------- */
     function arc(f: number): string {
@@ -397,6 +502,23 @@
     .tile { padding: 12px 12px 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
     .tile + .tile { border-left: 1px solid var(--rt-uLine, #4d4d4d); }
     .tl1 { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
+    .src { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
+    .src.ob { color: var(--rt-onBoardLight, #ff9d94); }
+    .src i, .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rt-onBoard, #e4473d); flex: none; }
+    .live { box-shadow: 0 0 0 3px var(--rt-onBoardSoft, rgba(228, 71, 61, 0.16)); margin-right: 3px; }
+    .obc { border-top: 1px solid var(--rt-uLine, #4d4d4d); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .obc .tl1 small { font-size: 12px; }
+    .obc .three b { font-size: 18px; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
+    .obh { display: inline-flex; align-items: center; gap: 4px; }
+    .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #ff9d94); margin-left: 8px; }
+    .arrow.sm { font-size: 15px; margin: 0 2px 0 0; }
+    .avgtag.ob { border-color: var(--rt-onBoard, #e4473d); color: var(--rt-onBoardLight, #ff9d94); }
+    .avgtag.ob i { border-top-color: var(--rt-onBoard, #e4473d); }
+    .sparkw { position: relative; display: block; }
+    .sparkmax { position: absolute; left: 8px; top: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
+    .spark { width: 100%; height: 70px; display: block; background: rgba(0, 0, 0, .18); border-radius: 8px; }
+    .sparkx { display: flex; justify-content: space-between; margin-top: -4px; }
+    .sparkx small { font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
     .tv { display: flex; align-items: baseline; gap: 4px; }
     .tv b { font-size: 28px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
     .tv small { font-size: 12px; color: var(--rt-uSub, #b0b0b0); }

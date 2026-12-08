@@ -9,6 +9,7 @@ import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { trueWind } from './actisense.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const H = 3600e3;
@@ -93,12 +94,28 @@ function cogsog(t, deg, kn, block) {
     b[0] = 1; b[1] = 0xfc; b.writeUInt16LE(Math.round((deg * Math.PI / 180) * 1e4), 2); b.writeUInt16LE(Math.round((kn / 1.943844) * 100), 4);
     return { pgn: 129026, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
 }
-/** a minute of the boat's network: positions every 10 s along a line, course 240°, 6 knots, plus some other message */
+function heading(t, deg, block) {
+    const b = Buffer.alloc(8, 0xff);
+    b[0] = 1; b.writeUInt16LE(Math.round((deg * Math.PI / 180) * 1e4), 1); b[7] = 0xfc; // reference 0: true
+    return { pgn: 127250, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
+}
+function apparent(t, kn, deg, block) {
+    const b = Buffer.alloc(8, 0xff);
+    b[0] = 1; b.writeUInt16LE(Math.round((kn / 1.943844) * 100), 1); b.writeUInt16LE(Math.round((deg * Math.PI / 180) * 1e4), 3); b[5] = 0xfa; // apparent
+    return { pgn: 130306, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
+}
+function seaTemp(t, c, block) {
+    const b = Buffer.alloc(8, 0xff);
+    b[0] = 1; b[1] = 0; b[2] = 0; b.writeUInt16LE(Math.round((c + 273.15) * 100), 3);
+    return { pgn: 130312, block_id: block, timestamp: t % 2e9, unix_timestamp: t + 30e3, payload: b.toString('base64') };
+}
+/** a minute of the boat's network: positions every 10 s along a line, course and heading 240°, 6 knots, the wind
+ *  10 kn from the right (90° apparent), sea 19 °C, plus a message we don't read */
 function minute(id, t0) {
     const msgs = [{ pgn: 127245, block_id: id, timestamp: 0, unix_timestamp: t0, payload: 'AAAAAAAAAAA=' }];
     for (let s = 0; s < 60; s += 10) {
         const t = t0 + s * 1e3;
-        msgs.push(gnss(t, 42.8 - (t - START) / 3.6e8, -11 - (t - START) / 3.6e8, id), cogsog(t, 240, 6, id));
+        msgs.push(gnss(t, 42.8 - (t - START) / 3.6e8, -11 - (t - START) / 3.6e8, id), cogsog(t, 240, 6, id), heading(t, 240, id), apparent(t + 2e3, 10, 90, id), seaTemp(t, 19, id));
     }
     return msgs;
 }
@@ -596,7 +613,9 @@ await scenario('F40 ActisenseCloud, first run: the newest blocks, decoded (GPS t
     assert.ok(!acti.calls.some(c => c.includes('GetPositions')), 'the YB variables are not used');
     const pts = trackOf(dir).points;
     assert.ok(pts.length >= 2 && pts.length <= 4, `12 minutes → 2 to 4 positions, got ${pts.length}`);
-    assert.equal(pts[0].sog, 6); assert.equal(pts[0].cog, 240);
+    assert.equal(pts[0].sog, 6); assert.equal(pts[0].cog, 240); assert.equal(pts[0].hdg, 240); assert.equal(pts[0].sea, 19);
+    const tw = trueWind(10, 90, 240, 240, 6);
+    assert.ok(Math.abs(pts[0].tws - tw.tws) < 0.15 && Math.abs(pts[0].twd - tw.twd) <= 1 && pts[0].gust >= pts[0].tws, `true wind ${JSON.stringify(pts[0])} vs ${JSON.stringify(tw)}`);
     assert.ok(Math.abs(Date.parse(pts[0].t) - (NOW - 2 * H)) < 5 * 60e3, pts[0].t);
     assert.ok(Math.abs(pts[0].lat - (42.8 - (Date.parse(pts[0].t) - START) / 3.6e8)) < 1e-4, `${pts[0].lat}`);
     assert.deepEqual(JSON.parse(readFileSync(path.join(dir, 'data/actisense.json'), 'utf8')), { device: 'W2K-1', after: 1033 });
@@ -632,6 +651,25 @@ await scenario('F42 ActisenseCloud without the secret ACTISENSE_TOKEN: a clear e
     assert.match(r.out, /ACTISENSE_TOKEN is missing/);
     assert.equal(raw(dir), before);
     assert.ok(!existsSync(path.join(dir, 'data/actisense.json')));
+});
+
+await scenario('F43 ActisenseCloud for the test plugin: data/test/ (its own race.json, track.json and cursor); "from": "oldest" reads everything kept, a few blocks a run', async () => {
+    const dir = folder();
+    mkdirSync(path.join(dir, 'data/test'));
+    writeFileSync(path.join(dir, 'data/test/race.json'), JSON.stringify({ ...race, feed: { type: 'actisense', device: 'W2K-1', from: 'oldest' } }));
+    writeFileSync(path.join(dir, 'data/test/track.json'), JSON.stringify({ updated: null, points: [] }));
+    const live = raw(dir);
+    acti.blocks = new Map(); acti.calls = [];
+    for (let i = 0; i < 30; i++) acti.blocks.set(500 + i, minute(500 + i, NOW - 4 * 24 * H + i * H));
+    const r = await run(dir, { ...ACTI_ENV, ACTISENSE_MAX_BLOCKS: '20' }, 'scripts/fetch-track.mjs', ['data/test/track.json']);
+    assert.equal(r.code, 0, r.out);
+    assert.ok(acti.calls.some(c => /\/rawData\/blocks\?count=500/.test(c)), acti.calls.join(' '));
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'data/test/track.json'), 'utf8')).points.length, 20, 'the first 20 blocks, 4 days back (one an hour long before the start)');
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'data/test/actisense.json'), 'utf8')).after, 519);
+    assert.equal(raw(dir), live, 'the live track.json is untouched');
+    const r2 = await run(dir, { ...ACTI_ENV, ACTISENSE_MAX_BLOCKS: '20' }, 'scripts/fetch-track.mjs', ['data/test/track.json']);
+    assert.equal(r2.code, 0, r2.out);
+    assert.equal(JSON.parse(readFileSync(path.join(dir, 'data/test/track.json'), 'utf8')).points.length, 30, 'the rest next run');
 });
 
 server.close();

@@ -110,7 +110,10 @@ export type LayerId = 'wind' | 'gust' | 'waves' | 'swell1' | 'pressure' | 'curre
 /** phase: only before the start, or only once racing (and after); none: always */
 export interface Watch { layer: LayerId; text: string; phase?: 'before' | 'racing' }
 
-export interface TrackPoint { t: number; lat: number; lon: number; sog: number | null; cog: number | null }
+/** measured on the boat (its own instruments, e.g. through ActisenseCloud): wind over the ground (m/s, from °),
+ *  the strongest wind in the few minutes it stands for, heading (° true), speed through water (m/s), sea temperature (°C) */
+export interface OnBoard { tws: number | null; twd: number | null; gust: number | null; hdg: number | null; stw: number | null; sea: number | null }
+export interface TrackPoint { t: number; lat: number; lon: number; sog: number | null; cog: number | null; on?: OnBoard }
 export interface RaceTrack { updated: number | null; points: TrackPoint[] }
 
 /** Windy's forecast for one hour at one place (SI units: m/s, °C, m) */

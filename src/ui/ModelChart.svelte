@@ -13,6 +13,7 @@
         <div class="plot" style="width: { cw }px">
             {#each nights as n, i (i)}<span class="night" style="left: { n.x }px; width: { n.w }px"></span>{/each}
             {#each heads as h, i (i)}<span class="dayh" class:first={ i === 0 } style="left: { h.x }px; width: { h.w }px">{ h.text }</span>{/each}
+            {#if pastW > 0}<span class="nowl" style="left: { nowX }px">{ W.dashNow }</span>{/if}
             {#each hourTicks as h, i (i)}<span class="hour" class:mid={ h.mid } style="left: { h.x - 8 }px">{ h.text }</span>{/each}
             <svg width={ cw } height={ CH } viewBox="0 0 { cw } { CH }" role="img" aria-label={ label }>
                 <defs>
@@ -21,13 +22,26 @@
                 {#if avgPath}<path d={ areaPath } fill="url(#rt-mc-fill)" />{/if}
                 {#each lines as l (l.name)}<path d={ l.d } stroke={ l.color } stroke-width="1.3" stroke-dasharray="4 3" fill="none" />{/each}
                 {#if avgPath}<path d={ avgPath } stroke="#3d4a8a" stroke-width="2.2" fill="none" stroke-linejoin="round" />{/if}
+                {#if pastW > 0}<line x1={ nowX } x2={ nowX } y1={ -22 } y2={ CH } stroke="#8a8a8a" stroke-width="1" stroke-dasharray="3 3" />{/if}
+                {#if mPath}<path d={ mPath } stroke="var(--rt-onBoard, #e4473d)" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" />{/if}
+                {#if mLast}<circle cx={ mLast[0] } cy={ mLast[1] } r="3.5" fill="var(--rt-onBoard, #e4473d)" stroke="#fff" stroke-width="1.5" />{/if}
                 {#if hovering && cur !== null}
                     <line x1={ xs[cur] } x2={ xs[cur] } y1="0" y2={ CH } stroke="#9a9a9a" stroke-width="1" />
                     {#if avg[cur] !== null}<circle cx={ xs[cur] } cy={ y(avg[cur] ?? 0) } r="4.5" fill="#3d4a8a" stroke="#fff" stroke-width="2" />{/if}
                 {/if}
+                {#if hovering && past !== null}
+                    <line x1={ xOf(measured[past].t) } x2={ xOf(measured[past].t) } y1="0" y2={ CH } stroke="#9a9a9a" stroke-width="1" />
+                    <circle cx={ xOf(measured[past].t) } cy={ y(measured[past].v) } r="4.5" fill="var(--rt-onBoard, #e4473d)" stroke="#fff" stroke-width="2" />
+                {/if}
             </svg>
             <!-- svelte-ignore a11y-no-static-element-interactions a11y-click-events-have-key-events -->
             <div class="hit" on:mousemove={ hover } on:mouseleave={ leave } on:click={ hover }></div>
+            {#if hovering && past !== null}
+                <div class="tip" style="left: { pastTipX }px; top: 56px">
+                    <b>{ when(measured[past].t) }</b>
+                    <span class="row"><i style="border-top: 2.4px solid var(--rt-onBoard, #e4473d)"></i>{ measuredLabel }<b>{ fmt(measured[past].v) }</b></span>
+                </div>
+            {/if}
             {#if hovering && cur !== null}
                 <div class="tip" style="left: { tipX }px; top: { tipY }px">
                     <b>{ when(ts[cur]) }</b>
@@ -39,6 +53,7 @@
     </div>
 </div>
 <div class="legend">
+    {#if mPath}<span><i style="border-top: 2.4px solid var(--rt-onBoard, #e4473d)"></i>{ measuredLabel }</span>{/if}
     <span><i style="border-top: 2.4px solid var(--rt-uText, #f8f8f8)"></i>{ W.dashAvgLine }</span>
     {#each lines as l (l.name)}<span><i style="border-top: 1.6px dashed { l.color }"></i>{ l.name }</span>{/each}
 </div>
@@ -63,14 +78,20 @@
     export let lon = 0;
     /** the hovered row (null: now) */
     export let cur: number | null = null;
+    /** measured on the boat (already in the shown unit), oldest first: drawn red before now, up to a day back */
+    export let measured: { t: number; v: number }[] = [];
+    export let measuredLabel = '';
 
-    const dispatch = createEventDispatcher<{ cursor: number | null }>();
+    const dispatch = createEventDispatcher<{ cursor: number | null; past: { t: number; v: number } | null }>();
     const COLORS = ['#5b7fd6', '#b569c9', '#4fae5a', '#d1873a'];
     const PX_H = 150 / 24;
     const CH = 150;
     let hovering = false;
 
-    $: t0 = ts[0] ?? Date.now();
+    // the chart starts with what was measured on the boat (up to a day before the forecast), then the forecast
+    $: f0 = ts[0] ?? Date.now();
+    $: shown = measured.filter(m => m.t >= f0 - 24 * 3600e3 && m.t <= f0 + 3600e3);
+    $: t0 = shown.length ? Math.min(f0, shown[0].t) : f0;
     $: hoursSpan = ts.length ? (ts[ts.length - 1] - t0) / 3600e3 : 0;
     $: cw = Math.max(200, Math.round(hoursSpan * PX_H) + 8);
     const xOf = (t: number): number => 4 + ((t - t0) / 3600e3) * PX_H;
@@ -79,7 +100,9 @@
         const v = models.map(m => m.values[i]).filter((x): x is number => x !== null);
         return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
     });
-    $: top = niceTop(Math.max(1, ...models.flatMap(m => m.values.filter((x): x is number => x !== null))));
+    $: top = niceTop(Math.max(1, ...models.flatMap(m => m.values.filter((x): x is number => x !== null)), ...shown.map(m => m.v)));
+    $: nowX = xOf(f0);
+    $: pastW = nowX - xOf(t0);
     function niceTop(v: number): number {
         const step = v > 20 ? 10 : v > 8 ? 5 : v > 3 ? 1 : 0.5;
         return Math.ceil((v * 1.12) / step) * step;
@@ -107,6 +130,16 @@
         });
         return d;
     }
+    // the measured line: by time, broken where readings are more than two hours apart
+    $: mPath = (() => {
+        let d = '';
+        shown.forEach((m, i) => {
+            const gap = i === 0 || m.t - shown[i - 1].t > 2 * 3600e3;
+            d += `${gap ? 'M' : ' L'}${xOf(m.t).toFixed(1)} ${y(m.v).toFixed(1)}`;
+        });
+        return d;
+    })();
+    $: mLast = shown.length ? [xOf(shown[shown.length - 1].t), y(shown[shown.length - 1].v)] : null;
     $: lines = models.map((m, i) => ({ name: m.name, values: m.values, color: COLORS[i % COLORS.length], d: path(m.values) }));
     $: avgPath = avg.some(v => v !== null) ? path(avg) : '';
     $: firstX = xs[avg.findIndex(v => v !== null)] ?? 4;
@@ -157,9 +190,23 @@
     $: tipX = cur === null ? 0 : xs[cur] + 160 > cw ? xs[cur] - 150 : xs[cur] + 12;
     $: tipY = cur === null ? 0 : Math.max(46, Math.min(y(avg[cur] ?? 0) + 44 - 40, 96));
 
+    let past: number | null = null;
+    $: pastTipX = past === null ? 0 : Math.max(0, Math.min(cw - 150, xOf(measured[past].t) + 12));
     function hover(e: MouseEvent) {
         const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
         const x = ((e.clientX - r.left) / r.width) * cw;
+        // before now: what was measured on the boat
+        if (pastW > 0 && x < nowX - 2 && shown.length) {
+            let bi = 0;
+            const tAt = t0 + ((x - 4) / PX_H) * 3600e3;
+            measured.forEach((m, i) => { if (Math.abs(m.t - tAt) < Math.abs(measured[bi].t - tAt)) {bi = i;} });
+            hovering = true;
+            past = bi;
+            if (cur !== null) { cur = null; dispatch('cursor', null); }
+            dispatch('past', measured[bi]);
+            return;
+        }
+        if (past !== null) { past = null; dispatch('past', null); }
         let best = 0;
         xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[best] - x)) {best = i;} });
         hovering = true;
@@ -171,6 +218,7 @@
     function leave() {
         hovering = false;
         cur = null;
+        if (past !== null) { past = null; dispatch('past', null); }
         dispatch('cursor', null);
     }
 </script>
@@ -187,6 +235,7 @@
     .dayh.first { border-left: 0; }
     .hour { position: absolute; top: 24px; width: 16px; text-align: center; font-size: 10.5px; color: #555; }
     .hour.mid { color: #222; }
+    .nowl { position: absolute; top: 24px; transform: translateX(-50%); padding: 0 4px; border-radius: 3px; background: #f7f7f7; font-size: 10.5px; font-weight: 600; color: #222; z-index: 1; }
     svg { position: absolute; left: 0; top: 44px; overflow: visible; }
     .hit { position: absolute; left: 0; top: 22px; right: 0; height: 174px; cursor: crosshair; }
     .tip { position: absolute; width: 140px; padding: 7px 9px; border-radius: 6px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; pointer-events: none; z-index: 2; font-size: 11px; color: #333; }

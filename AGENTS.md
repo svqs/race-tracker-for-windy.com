@@ -76,6 +76,18 @@ lists every test scenario and the checks to do by hand in real Windy.
   "device": "W2K-348447" }` (beats the YB variables), token in the secret `ACTISENSE_TOKEN`; `scripts/actisense.mjs`
   decodes PGN 129029/129025/129026 from ActisenseCloud's raw blocks, one position per 5 minutes, cursor in
   `data/actisense.json`. See docs/data.md, "The boat's own gateway".
+- **The private test plugin** (owner, 8 Dec; 1.2.13): "Race Tracker (test)", `windy-plugin-racetrack-test`, private
+  (not in Windy's gallery; installed by its link: windy.com/plugins → Load plugin directly from URL). Same code, built by
+  `npm run build:test` (scripts/build-test.mjs writes the test name into src/pluginConfig.ts for the build and puts it
+  back), reads `data/test/race.json`: the support boat's real data (Actisense, `"from": "oldest"`), shown as a crossing
+  Galicia → Tenerife with the dashboard. publish-plugin has an `edition` choice (public / test). `npm run start:test`
+  serves it to developer mode with the live test data. The public plugin and `data/race.json` are untouched.
+- **Measured on the boat** (owner, 8 Dec; dashboard, test plugin): track points can carry the boat's own readings
+  (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. In Windy red
+  (`--rt-onBoard`): wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
+  (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
+  the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
+  Only while a reading is under 90 minutes old; without readings nothing changes.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".
@@ -119,7 +131,8 @@ lists every test scenario and the checks to do by hand in real Windy.
 | What | Command |
 |---|---|
 | Work on it live in Windy (sample race, rebuild on save, https://localhost:9999/plugin.js) | `npm start`, see [README.md](README.md) |
-| Koen mid-crossing on the live dashboard (made-up day 12) | `npm run start:koen-live` |
+| Koen mid-crossing on the live dashboard (made-up day 12, with made-up readings from the boat) | `npm run start:koen-live` |
+| The private test plugin: build · served to developer mode with the live data/test/ | `npm run build:test` · `npm run start:test` |
 | Build `dist/plugin.js` + `.min.js` | `npm run build` |
 | Everything (lint, types, version pair, unit checks, data and feed scenarios, data files, build) | `npm run check` |
 | Data scenarios (loading the files, good and bad) · feed scenarios (the Action's tracker reader) | `npm run test:fetch` · `npm run test:feed` |

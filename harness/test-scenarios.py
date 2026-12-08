@@ -389,6 +389,26 @@ with sync_playwright() as p:
     shot(pg, 'S22-draft-koen-phone320', phone=True)
     ctx.close()
 
+    # S23 the live dashboard with the boat's own instruments (made-up day 12, npm run start:koen-live) --------------
+    import subprocess
+    subprocess.run(['node', 'scripts/make-sample.mjs', 'koen-live'], check=True, capture_output=True)
+    ctx, pg = open_page(b, 'scenario=sample')
+    pg.wait_for_selector('.dash', timeout=8000)
+    tiles = [text(pg, f'.dash .grid3 .tile >> nth={i}') for i in range(3)]
+    check('S23 dashboard: wind and gusts measured on board, waves from the forecast', 'on board' in tiles[0] and 'on board' in tiles[1] and 'forecast' in tiles[2], tiles)
+    check('S23 dashboard: "On the boat" with wind from, sea, boat speed', all(k in text(pg, '.dash .obc') for k in ('On the boat', 'Wind from', 'Sea', 'Boat speed', '°C')), text(pg, '.dash .obc'))
+    pg.click('.dash .obc'); pg.wait_for_timeout(500)
+    rows = text(pg, '.dash .more .rows')
+    check('S23 on the boat, opened: the last 24 hours of wind, gust, speeds, heading, sea, last reading', pg.locator('.dash .spark').count() == 1 and all(k in rows for k in ('Strongest gust', 'Speed through water', 'Speed over ground', 'Heading', 'Sea', 'Last reading')), rows)
+    pg.click('.dash .more .x'); pg.wait_for_timeout(300)
+    pg.click('.dash .grid3 .tile >> nth=0'); pg.wait_for_timeout(1500)
+    check('S23 wind chart: the measured line (red) before now, with its legend', pg.locator('.mc svg path[stroke*="onBoard"]').count() == 1 and 'On board' in text(pg, '.dash .legend'), text(pg, '.dash .legend'))
+    shot(pg, 'S23-dashboard-onboard')
+    pg.click('.act >> nth=1'); pg.wait_for_timeout(600)
+    check('S23 whole route: each day with its wind on the boat', 'wind' in text(pg, '.dd-row >> nth=1'), text(pg, '.dd-row >> nth=1'))
+    no_errors(pg, 'S23')
+    ctx.close()
+
     # S18 phones ---------------------------------------------------------------------------------------------------
     for w in [320, 390]:
         ctx, pg = open_page(b, 'scenario=racing', w=w, h=760 if w < 390 else 844, phone=True)

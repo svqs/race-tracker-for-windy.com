@@ -258,8 +258,8 @@
                 </div>
                 {#each [...ddays].reverse() as d (d.n)}
                     <button class="dd-row" class:on={ picked?.t === d.end.t } on:click={ () => pickPoint(d.end) }>
-                        <span class="grow"><b>{ d.n === ddays.length ? fill(W.dashTodayN, { n: d.n }) : fill(W.dashDayN, { n: d.n }) }</b><small>{ fill(W.dashDayRow, { time: durHM(d.moving) }) }{ d.n < ddays.length && d.km === dBest ? ` · ${W.dashBestTag}` : d.n < ddays.length && d.km === dCalm && dDone.length > 1 ? ` · ${W.dashCalmTag}` : '' }</small></span>
-                        <i class="dd-bar" class:best={ d.n < ddays.length && d.km === dBest } class:now={ d.n === ddays.length } style="width: { Math.round((d.km / (dMax || 1)) * 70) }px"></i>
+                        <span class="grow"><b>{ d.n === ddays.length ? fill(W.dashTodayN, { n: d.n }) : fill(W.dashDayN, { n: d.n }) }{#if d.n < ddays.length && d.km === dBest}<em class="dd-tag best">{ W.dashBestTag }</em>{:else if d.n < ddays.length && d.km === dCalm && dDone.length > 1}<em class="dd-tag">{ W.dashCalmTag }</em>{/if}</b><small>{ fill(W.dashDayRow, { time: durHM(d.moving) }) }{ dayWind(d) !== null ? ` · ${fill(W.dashDayWind, { n: Math.round(toWind(dayWind(d) ?? 0, speedUnit(S.wind))), unit: windLabel(speedUnit(S.wind)) })}` : '' }</small></span>
+                        <i class="dd-bar" class:best={ d.n < ddays.length && d.km === dBest } class:now={ d.n === ddays.length } style="width: { Math.round((d.km / (dMax || 1)) * 50) }px"></i>
                         <b class="num">{ fmtDist(d.km, S.dist) } <small>{ distLabel(S.dist) }</small></b>
                     </button>
                 {/each}
@@ -350,7 +350,7 @@
     import { raceState, motion, thinned, fmtDuration } from './lib/race';
     import { hoursAt } from './lib/forecast';
     import { distanceKm, dirName, fmtPosition } from './lib/geo';
-    import { fromWindy, fmtSpeed, fmtDist, distLabel, windLabel, speedUnit } from './lib/units';
+    import { fromWindy, fmtSpeed, fmtDist, distLabel, windLabel, speedUnit, toWind } from './lib/units';
     import { createRaceLayer } from './lib/map/race';
     import { watchList, layerName } from './lib/layers';
 
@@ -706,6 +706,11 @@
     $: dDone = ddays.slice(0, -1).filter(d => d.km > 0);
     $: dBest = dDone.reduce((a, d) => Math.max(a, d.km), 0);
     $: dMax = ddays.reduce((a, d) => Math.max(a, d.km), 0);
+    /** a day's average wind measured on the boat (m/s), when the boat measured any (the test plugin's data) */
+    $: dayWind = (d: { first: number; last: number }): number | null => {
+        const v = racePts.filter(p => p.t >= d.first && p.t <= d.last && p.on?.tws !== null && p.on?.tws !== undefined).map(p => p.on?.tws ?? 0);
+        return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
+    };
     $: dCalm = dDone.length ? Math.min(...dDone.map(d => d.km)) : 0;
     const durHM = (ms: number): string => {
         const m = Math.round(ms / 60e3);

@@ -144,7 +144,9 @@ export const COPY_GROUPS: CopyGroup[] = [
         ['dashDayRow', '{time} on the kite'], ['dashBestTag', 'best day'], ['dashCalmTag', 'calm day'],
         // measured on the boat (its own instruments; the test plugin, owner 8 Dec)
         ['dashOnBoard', 'on board', 'Under a number measured on the boat'], ['dashForecast', 'forecast', 'Under a number from the forecast'],
-        ['dashBoat', 'On the boat'], ['dashAgo', '{time} ago'], ['dashJustNow', 'just now'],
+        ['dashBoat', 'On the boat'], ['dashBoatSection', 'The boat', 'Over the first card, when the boat sends its own readings'],
+        ['dashLive', 'Live', 'The boat\'s newest readings'], ['dashUpdated', 'updated {time}', 'Next to the athlete\'s name over his card'],
+        ['dashDir', 'Direction', 'The row of arrows under the chart'], ['dashAgo', '{time} ago'], ['dashJustNow', 'just now'],
         ['dashWindFrom', 'Wind from'], ['dashSea', 'Sea'], ['dashBoatSpeed', 'Boat speed'],
         ['dashBoatWind', 'Wind on the boat, last 24 hours'], ['dashGustHour', 'Strongest gust, last hour'],
         ['dashStw', 'Speed through water'], ['dashSog', 'Speed over ground'], ['dashHeading', 'Heading'],

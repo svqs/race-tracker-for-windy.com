@@ -3,8 +3,9 @@
     lines. The route (a ring: how far along), wind / gusts / waves, the last 7 days (a circle a day, bigger the further),
     today and time on the kite. A tap opens a tile right where it is, the rest move down; ˄ closes it.
 -->
+{#if hasBoat}<span class="sect">{ W.dashBoatSection }</span>{/if}
 <div class="dash">
-    <!-- the route: ring, from / to, sailed, to go, halfway -->
+    <!-- the route: ring, sailed, to go, halfway (owner, 8 Dec: no "from to" title) -->
     <button class="route" on:click={ () => toggle('route') } aria-expanded={ open === 'route' }>
         <span class="ring">
             <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
@@ -14,7 +15,7 @@
             <span class="ring-in"><b class="num">{ fmtDist(st.sailed, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>
         </span>
         <span class="facts">
-            <span class="fh">{ fill(W.dashRoute, { from: race.start.name, to: race.finish.name }) }<Chev on={ open === 'route' } /></span>
+            <span class="fh"><Chev on={ open === 'route' } /></span>
             <span class="fact"><span>{ W.dashSailed }</span><b>{ fmtDist(st.sailed, S.dist) } { distLabel(S.dist) }</b></span>
             <span class="fact"><span>{ W.dashToGo }</span><b>{ fmtDist(st.toFinish, S.dist) } { distLabel(S.dist) }</b></span>
             <span class="fact"><span>{ W.dashHalfway }</span><b>{ halfway }</b></span>
@@ -61,18 +62,13 @@
         <div class="more cond">
             <span class="ch">
                 <span class="tabs">
-                    {#each CONDS as c (c)}<button class="tab" class:on={ open === c } on:click={ () => { open = c; cur = null; } }>{ condLabel(c) }</button>{/each}
+                    {#each CONDS as c (c)}<button class="tab" class:on={ open === c } on:click={ () => { open = c; cur = null; focus = null; } }>{ condLabel(c) }</button>{/each}
                 </span>
                 <button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button>
             </span>
             <span class="big">
-                {#if pastPick}
-                    <span class="bv"><b>{ open === 'waves' ? pastPick.v.toFixed(1) : Math.round(pastPick.v) }</b><small>{ condUnit(open) }</small><span class="avgtag ob"><i></i>{ W.dashMeasured }</span></span>
-                    <span class="bt"><b class="past">{ when(pastPick.t) }</b></span>
-                {:else}
-                    <span class="bv"><b>{ headValue }</b><small>{ condUnit(open) }</small><span class="avgtag"><i></i>{ W.dashAvgLine }</span></span>
-                    <span class="bt"><b class:past={ cur !== null }>{ cur !== null && chart ? when(chart.ts[cur]) : W.dashNow }</b>{#if spread}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
-                {/if}
+                <span class="bv"><b>{ head.value }</b><small>{ condUnit(open) }</small>{#if head.dir !== null}<span class="arrow hd" class:model={ head.kind !== 'board' } style="transform: rotate({ head.dir + 180 }deg)" aria-hidden="true">↑</span>{/if}<span class="avgtag" class:ob={ head.kind === 'board' }><i style={ head.color ? `border-top: 2px dashed ${head.color}` : '' }></i>{ head.tag }</span></span>
+                <span class="bt"><b class:past={ cur !== null }>{ head.when }</b>{#if spread && head.kind !== 'board'}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
             </span>
             <span class="pick">
                 <span class="sel">{ fill(W.dashModels, { n: chartLines.length }) }</span>
@@ -80,8 +76,8 @@
             </span>
             {#if chart && chartLines.length}
                 <ModelChart { W } ts={ chart.ts } models={ chartLines } label={ condLabel(open) } unit={ condUnit(open) } digits={ open === 'waves' ? 1 : 0 }
-                    lat={ here.lat } lon={ here.lon } { cur } on:cursor={ e => (cur = e.detail) }
-                    measured={ measuredLine } measuredLabel={ W.dashMeasured } on:past={ e => (pastPick = e.detail) } />
+                    lat={ here.lat } lon={ here.lon } { now } arrows={ open !== 'waves' } { focus } on:focus={ e => (focus = e.detail) }
+                    on:cursor={ e => (cur = e.detail) } measured={ measuredLine } measuredLabel={ W.dashMeasured } />
             {:else}
                 <small class="sub">{ chartLoading ? '…' : W.dashForecastNone }</small>
             {/if}
@@ -101,7 +97,7 @@
     <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec), Windy red -->
     {#if board && open === 'board'}
         <div class="more">
-            <span class="ch"><small class="obh"><i class="live"></i>{ W.dashBoat } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="ch"><small class="obh"><i class="live"></i>{ W.dashLive } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
             <span class="big">
                 <span class="bv"><b>{ board.on?.tws !== null && board.on?.tws !== undefined ? Math.round(toWind(board.on.tws, speedUnit(S.wind))) : '–' }</b><small>{ windLabel(speedUnit(S.wind)) }</small>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span><small>{ dirName(board.on.twd) }</small>{/if}</span>
             </span>
@@ -125,7 +121,7 @@
         </div>
     {:else if board}
         <button class="obc" on:click={ () => toggle('board') }>
-            <span class="tl1"><i class="live"></i>{ W.dashBoat }<small>· { boardAgo }</small><Chev /></span>
+            <span class="tl1"><i class="live"></i>{ W.dashLive }<small>· { boardAgo }</small><Chev /></span>
             <span class="three">
                 <span><small>{ W.dashWindFrom }</small><b>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow sm" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span>{ dirName(board.on.twd) }{:else}–{/if}</b></span>
                 <span><small>{ W.dashSea }</small><b>{ board.on?.sea !== null && board.on?.sea !== undefined ? fmtTemp(board.on.sea, S.temp) : '–' }</b></span>
@@ -134,6 +130,12 @@
         </button>
     {/if}
 
+</div>
+
+<!-- the athlete's own days (owner, 8 Dec: the boat first, then Koen's data, a little apart; his own device will sync once
+     he's back on the boat, at the end of the day): the last 7 days, today, time on the kite -->
+<span class="sect">{ race.athlete.short }{#if today && today.km > 0}<small>{ fill(W.dashUpdated, { time: hhmm(today.last, today.end.lon) }) }</small>{/if}</span>
+<div class="dash">
     <!-- the last 7 days: a circle a day, bigger the further he got; the best day orange, today white -->
     {#if open === 'week'}
         <div class="more">
@@ -226,7 +228,7 @@
     import { modelsAt } from '../lib/forecast';
     import { dirName, fmtPosition } from '../lib/geo';
     import { fmtDist, distLabel, fmtSpeed, fmtTemp, windLabel, speedUnit, toWind } from '../lib/units';
-    import ModelChart from './ModelChart.svelte';
+    import ModelChart, { MODEL_COLORS } from './ModelChart.svelte';
     import Chev from './Chev.svelte';
     import type { RaceInfo, TrackPoint, Hour, Settings } from '../lib/types';
     import type { RaceState } from '../lib/race';
@@ -343,7 +345,10 @@
         return c === 'waves' ? height(v).toFixed(1) : String(Math.round(toWind(v, speedUnit(S.wind))));
     };
     let span: 5 | 10 = 5;
-    let cur: number | null = null;
+    /** the chart's pointer: the row (i) and the reading (m) under it; null: now */
+    let cur: { i: number | null; m: { t: number; v: number; d: number | null } | null } | null = null;
+    /** the model picked by its chip in the chart (null: what the boat measured) */
+    let focus: string | null = null;
     let models: Models | null = null;
     let chartLoading = false;
     let modelsKey = '';
@@ -353,7 +358,8 @@
         if (key === modelsKey) {return;}
         modelsKey = key;
         chartLoading = true;
-        const m = await modelsAt(lat, lon, Date.now(), d * 24, 3);
+        // from the day before (what the models said while the boat measured), to d days ahead
+        const m = await modelsAt(lat, lon, Date.now() - 24 * 3600e3, (d + 1) * 24, 3);
         if (modelsKey !== key) {return;}
         models = m;
         chartLoading = false;
@@ -366,13 +372,28 @@
         const v = chartLines.map(l => l.values[i]).filter((x): x is number => x !== null);
         return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
     };
-    $: headValue = (() => {
-        const v = chart ? avgAt(cur ?? 0) : null;
-        if (v === null) {return condNow(open ?? 'wind');}
-        return open === 'waves' ? v.toFixed(1) : String(Math.round(v));
+    /** the chart's row nearest now */
+    $: nowRow = chart ? chart.ts.reduce((b, t, i) => (Math.abs(t - now) < Math.abs(chart.ts[b] - now) ? i : b), 0) : 0;
+    $: row = cur ? cur.i : nowRow;
+    /**
+     * The big number over the chart: what the boat measured (now, or under the pointer), else the picked model,
+     * else the models' average; with its arrow where there is one.
+     */
+    $: head = (() => {
+        const fmtV = (x: number | null): string => (x === null ? '–' : open === 'waves' ? x.toFixed(1) : String(Math.round(x)));
+        const reading = cur ? cur.m : open !== 'waves' && !focus ? measuredLine[measuredLine.length - 1] ?? null : null;
+        if (reading && !focus && (cur || (board && now - reading.t < 90 * 60e3))) {
+            return { kind: 'board', value: fmtV(reading.v), dir: reading.d, tag: W.dashMeasured, when: cur ? when(reading.t) : W.dashNow, color: '' };
+        }
+        const pickedLine = focus ? chartLines.find(l => l.name === focus) : null;
+        const i = row ?? nowRow;
+        const at = cur && cur.m ? when(cur.m.t) : cur && cur.i !== null && chart ? when(chart.ts[cur.i]) : W.dashNow;
+        if (pickedLine) {return { kind: 'model', value: fmtV(pickedLine.values[i] ?? null), dir: open === 'waves' ? null : pickedLine.dirs[i] ?? null, tag: pickedLine.name, when: at, color: MODEL_COLORS[chartLines.indexOf(pickedLine) % MODEL_COLORS.length] };}
+        const v = chart ? avgAt(i) : null;
+        return { kind: 'avg', value: v === null ? condNow(open ?? 'wind') : fmtV(v), dir: null, tag: W.dashAvgLine, when: at, color: '' };
     })();
     $: spread = (() => {
-        const v = chartLines.map(l => l.values[cur ?? 0]).filter((x): x is number => x !== null);
+        const v = chartLines.map(l => l.values[row ?? nowRow]).filter((x): x is number => x !== null);
         if (v.length < 2) {return '';}
         const d = Math.max(...v) - Math.min(...v);
         return open === 'waves' ? `${d.toFixed(1)} ${condUnit(open)}` : `${Math.max(1, Math.round(d))} ${condUnit(open)}`;
@@ -380,6 +401,7 @@
 
     /* ---------- measured on the boat ---------- */
     // the newest position with readings from the boat's instruments, while it's fresh (under 90 minutes old)
+    $: hasBoat = points.some(p => !!p.on);
     $: board = (() => {
         for (let i = points.length - 1; i >= 0; i--) {
             const p = points[i];
@@ -402,25 +424,29 @@
     // the measured wind, half-hour averages (gusts: the strongest) for the last day, in the shown unit: red in the chart
     $: measuredLine = (() => {
         if (!board || (open !== 'wind' && open !== 'gust')) {return [];}
-        const out: { t: number; v: number }[] = [];
+        const out: { t: number; v: number; d: number | null }[] = [];
         const from = now - 26 * 3600e3;
-        const buckets = new Map<number, number[]>();
+        const buckets = new Map<number, { v: number[]; d: number[] }>();
         for (const p of points) {
             if (p.t < from || !p.on) {continue;}
             const v = open === 'gust' ? p.on.gust ?? p.on.tws : p.on.tws;
             if (v === null) {continue;}
             const k = Math.floor(p.t / 1800e3);
-            if (!buckets.has(k)) {buckets.set(k, []);}
-            buckets.get(k)?.push(v);
+            if (!buckets.has(k)) {buckets.set(k, { v: [], d: [] });}
+            buckets.get(k)?.v.push(v);
+            if (p.on.twd !== null) {buckets.get(k)?.d.push(p.on.twd);}
         }
-        for (const [k, vs] of [...buckets.entries()].sort((a, b) => a[0] - b[0])) {
-            const v = open === 'gust' ? Math.max(...vs) : vs.reduce((a, b) => a + b, 0) / vs.length;
-            out.push({ t: k * 1800e3 + 900e3, v: toWind(v, speedUnit(S.wind)) });
+        for (const [k, b] of [...buckets.entries()].sort((a, c) => a[0] - c[0])) {
+            const v = open === 'gust' ? Math.max(...b.v) : b.v.reduce((a, c) => a + c, 0) / b.v.length;
+            out.push({ t: k * 1800e3 + 900e3, v: toWind(v, speedUnit(S.wind)), d: b.d.length ? circMean(b.d) : null });
         }
         return out;
     })();
-    let pastPick: { t: number; v: number } | null = null;
-    $: if (open !== 'wind' && open !== 'gust') {pastPick = null;}
+    function circMean(ds: number[]): number {
+        const e = ds.reduce((a, d) => a + Math.sin((d * Math.PI) / 180), 0);
+        const n = ds.reduce((a, d) => a + Math.cos((d * Math.PI) / 180), 0);
+        return ((Math.atan2(e, n) * 180) / Math.PI + 360) % 360;
+    }
     // the last 24 hours of wind on the boat: a red line (half-hour averages) over a soft band up to the gusts
     $: spark = board && open === 'board' ? (() => {
         const from = now - 24 * 3600e3;
@@ -456,6 +482,10 @@
 </script>
 
 <style>
+    .sect { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px -2px; font-size: 13px; font-weight: 600; color: var(--rt-uText, #f8f8f8); }
+    .sect small { font-size: 11.5px; font-weight: 400; color: var(--rt-uSub, #b0b0b0); }
+    .dash + .sect { margin-top: 14px; }
+    .dash > :first-child { border-top: 0; }
     .dash { border-radius: 14px; border: 1px solid var(--rt-uLine, #4d4d4d); background: linear-gradient(180deg, #444444, #363636); overflow: hidden; display: flex; flex-direction: column; }
     button { background: transparent; border: 0; margin: 0; color: inherit; font: inherit; text-align: left; cursor: pointer; padding: 0; }
     .route { display: flex; align-items: center; gap: 16px; padding: 14px; }
@@ -465,7 +495,7 @@
     .ring-in b { font-size: 26px; font-weight: 300; line-height: 1.1; }
     .ring-in small { font-size: 11.5px; color: var(--rt-uSub, #b0b0b0); }
     .facts { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
-    .fh { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 14px; font-weight: 500; }
+    .fh { display: flex; align-items: center; justify-content: flex-end; margin-bottom: -6px; gap: 6px; font-size: 14px; font-weight: 500; }
     .fact { display: flex; justify-content: space-between; gap: 8px; font-size: 12.5px; }
     .fact > span, .rows > span > span { color: var(--rt-uSub, #b0b0b0); }
     .fact b { font-weight: 500; text-align: right; }
@@ -511,6 +541,8 @@
     .obc .three b { font-size: 18px; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
     .obh { display: inline-flex; align-items: center; gap: 4px; }
     .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #ff9d94); margin-left: 8px; }
+    .arrow.hd { font-size: 26px; margin: 0 2px 0 4px; }
+    .arrow.model { color: var(--rt-uText, #f8f8f8); }
     .arrow.sm { font-size: 15px; margin: 0 2px 0 0; }
     .avgtag.ob { border-color: var(--rt-onBoard, #e4473d); color: var(--rt-onBoardLight, #ff9d94); }
     .avgtag.ob i { border-top-color: var(--rt-onBoard, #e4473d); }

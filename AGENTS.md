@@ -88,6 +88,13 @@ lists every test scenario and the checks to do by hand in real Windy.
   (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
   the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
   Only while a reading is under 90 minutes old; without readings nothing changes.
+- **Boat first, then Koen** (owner, 8 Dec; 1.2.14): with readings from the boat, Find's page is two cards: "The boat"
+  (route ring without a "from to" title, wind / gusts / waves, "Live" readings) and, a little apart, the athlete's own
+  ("Koen · updated 13:00": the last 7 days, today, on the kite; his own device will sync at the end of the day, for now
+  worked out from the boat's track). The wind chart: the measured line (solid red, soft fill) is the main one, the models
+  dashed from the day before to days ahead, a row of arrows under it (measured before now, then the first model; a
+  model's chip picks that model for the row, its line and the big number), and the hover tag lists on board first,
+  then each model, each with an arrow. `ModelLine.dirs`, `src/ui/ModelChart.svelte`.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

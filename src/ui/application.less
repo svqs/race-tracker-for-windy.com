@@ -203,7 +203,7 @@
     /* Things to look out for: Windy layers, one line each; a tap switches the map (the one on the map in Windy orange) */
     .watch { gap: 4px; padding-bottom: 6px;
         .wlist { display: flex; flex-direction: column; }
-        .witem { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 6px; margin: 0 -6px; box-sizing: content-box; border: 0;
+        .witem { display: flex; align-items: center; gap: 12px; width: 100%; /* the round layer icon first (LayerIcon) */ padding: 10px 6px; margin: 0 -6px; box-sizing: content-box; border: 0;
             border-top: 1px solid @line; border-radius: 0; background: transparent; text-align: left; color: @text !important; cursor: pointer;
             &:first-child { border-top: 0; }
             &:hover { background: rgba(255, 255, 255, 0.04); } }

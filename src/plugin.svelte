@@ -200,6 +200,7 @@
             <div class="wlist">
                 {#each watch as x (x.layer)}
                     <button class="witem" class:on={ overlay === x.layer } aria-pressed={ overlay === x.layer } on:click={ () => showLayer(x.layer) }>
+                        <LayerIcon layer={ x.layer } />
                         <span class="wtext"><b>{ layerName(x.layer) }</b><small>{ x.text }</small></span>
                         <span class="wstate">{ overlay === x.layer ? W.watchOn : W.watchShow }</span>
                     </button>
@@ -356,6 +357,7 @@
 
     import Stats from './ui/Stats.svelte';
     import Dash from './ui/Dash.svelte';
+    import LayerIcon from './ui/LayerIcon.svelte';
     import { crossingDays, averageDayKm } from './lib/days';
     import { sunTimes } from './lib/sun';
     import Conditions from './ui/Conditions.svelte';

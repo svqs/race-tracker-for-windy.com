@@ -95,6 +95,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   dashed from the day before to days ahead, a row of arrows under it (measured before now, then the first model; a
   model's chip picks that model for the row, its line and the big number), and the hover tag lists on board first,
   then each model, each with an arrow. `ModelLine.dirs`, `src/ui/ModelChart.svelte`.
+- **Windy internal-tools touches** (owner, 11 Dec; 1.2.16): "Things to look out for" lines start with a round tinted
+  icon per layer (`src/ui/LayerIcon.svelte`, colours `LAYER_TINTS` in theme.ts), everywhere the list shows; the
+  dashboard's section names are quiet grey with a coloured status at the right ("The boat" · green "live · 8 min ago",
+  "Koen" · yellow "updated 13:00").
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

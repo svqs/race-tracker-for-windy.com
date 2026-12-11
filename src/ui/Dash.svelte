@@ -3,7 +3,7 @@
     lines. The route (a ring: how far along), wind / gusts / waves, the last 7 days (a circle a day, bigger the further),
     today and time on the kite. A tap opens a tile right where it is, the rest move down; ˄ closes it.
 -->
-{#if hasBoat}<span class="sect">{ W.dashBoatSection }</span>{/if}
+{#if hasBoat}<span class="sect"><span>{ W.dashBoatSection }</span>{#if board}<em class="ok"><i></i>{ fill(W.dashLiveAgo, { ago: boardAgo }) }</em>{/if}</span>{/if}
 <div class="dash">
     <!-- the route: ring, sailed, to go, halfway (owner, 8 Dec: no "from to" title) -->
     <button class="route" on:click={ () => toggle('route') } aria-expanded={ open === 'route' }>
@@ -121,7 +121,7 @@
         </div>
     {:else if board}
         <button class="obc" on:click={ () => toggle('board') }>
-            <span class="tl1"><i class="live"></i>{ W.dashLive }<small>· { boardAgo }</small><Chev /></span>
+            <span class="tl1"><i class="live"></i>{ W.dashLive }<Chev /></span>
             <span class="three">
                 <span><small>{ W.dashWindFrom }</small><b>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow sm" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span>{ dirName(board.on.twd) }{:else}–{/if}</b></span>
                 <span><small>{ W.dashSea }</small><b>{ board.on?.sea !== null && board.on?.sea !== undefined ? fmtTemp(board.on.sea, S.temp) : '–' }</b></span>
@@ -134,7 +134,7 @@
 
 <!-- the athlete's own days (owner, 8 Dec: the boat first, then Koen's data, a little apart; his own device will sync once
      he's back on the boat, at the end of the day): the last 7 days, today, time on the kite -->
-<span class="sect">{ race.athlete.short }{#if today && today.km > 0}<small>{ fill(W.dashUpdated, { time: hhmm(today.last, today.end.lon) }) }</small>{/if}</span>
+<span class="sect"><span>{ race.athlete.short }</span>{#if today && today.km > 0}<em class="upd">{ fill(W.dashUpdated, { time: hhmm(today.last, today.end.lon) }) }</em>{/if}</span>
 <div class="dash">
     <!-- the last 7 days: a circle a day, bigger the further he got; the best day orange, today white -->
     {#if open === 'week'}
@@ -482,8 +482,13 @@
 </script>
 
 <style>
-    .sect { display: flex; align-items: baseline; gap: 8px; margin: 4px 2px -2px; font-size: 13px; font-weight: 600; color: var(--rt-uText, #f8f8f8); }
-    .sect small { font-size: 11.5px; font-weight: 400; color: var(--rt-uSub, #b0b0b0); }
+    /* quiet section names with a coloured status at the right (owner, 11 Dec, after Windy's internal tools) */
+    .sect { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px -2px; font-size: 11.5px; font-weight: 500;
+        letter-spacing: .06em; color: var(--rt-uSub, #b0b0b0); }
+    .sect em { font-style: normal; font-size: 11.5px; letter-spacing: 0; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }
+    .sect em.ok { color: var(--rt-liveBg, #50b450); }
+    .sect em.ok i { width: 6px; height: 6px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(80, 180, 80, .2); }
+    .sect em.upd { color: var(--rt-highlightLight, #ffe3a1); }
     .dash + .sect { margin-top: 14px; }
     .dash > :first-child { border-top: 0; }
     .dash { border-radius: 14px; border: 1px solid var(--rt-uLine, #4d4d4d); background: linear-gradient(180deg, #444444, #363636); overflow: hidden; display: flex; flex-direction: column; }

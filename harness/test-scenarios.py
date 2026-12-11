@@ -396,7 +396,7 @@ with sync_playwright() as p:
     pg.wait_for_selector('.dash', timeout=8000)
     tiles = [text(pg, f'.dash .grid3 .tile >> nth={i}') for i in range(3)]
     check('S23 dashboard: wind and gusts measured on board, waves from the forecast', 'on board' in tiles[0] and 'on board' in tiles[1] and 'forecast' in tiles[2], tiles)
-    check('S23 dashboard: "The boat" card first (no "from to" title), then Koen\'s own card', text(pg, '.sect >> nth=0') == 'The boat' and text(pg, '.sect >> nth=1').startswith('Koen') and pg.locator('.dash').count() == 2 and 'Tenerife to Martinique' not in text(pg, '.dash .route'), [text(pg, '.sect >> nth=0'), text(pg, '.sect >> nth=1')])
+    check('S23 dashboard: "The boat" card first (no "from to" title), then Koen\'s own card', text(pg, '.sect >> nth=0').startswith('The boat') and 'live ·' in text(pg, '.sect >> nth=0') and text(pg, '.sect >> nth=1').startswith('Koen') and pg.locator('.dash').count() == 2 and 'Tenerife to Martinique' not in text(pg, '.dash .route'), [text(pg, '.sect >> nth=0'), text(pg, '.sect >> nth=1')])
     check('S23 dashboard: "Live" with wind from, sea, boat speed', all(k in text(pg, '.dash .obc') for k in ('Live', 'Wind from', 'Sea', 'Boat speed', '°C')), text(pg, '.dash .obc'))
     pg.click('.dash .obc'); pg.wait_for_timeout(500)
     rows = text(pg, '.dash .more .rows')

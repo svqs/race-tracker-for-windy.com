@@ -50,6 +50,23 @@ export type Theme = typeof THEME;
 const PX = new Set(['radiusCard', 'radiusButton', 'radiusChip', 'radiusSmall', 'textSize', 'titleSize', 'wordmarkSize', 'panelGap']);
 
 /** CSS variables for the panel and the map marks (the map marks live outside the panel, so they go on :root) */
+/**
+ * The round icons of "Things to look out for" (owner, 11 Dec, after Windy's internal tools): a dark tint of the layer's
+ * colour behind a light glyph of the same colour, so each layer is told apart at a glance on Windy's greys.
+ */
+export const LAYER_TINTS: Record<string, { bg: string; fg: string }> = {
+    wind: { bg: '#163b5c', fg: '#85b7eb' },
+    gust: { bg: '#174438', fg: '#5dcaa5' },
+    waves: { bg: '#0f3d55', fg: '#7cc4e8' },
+    swell1: { bg: '#0f3d55', fg: '#7cc4e8' },
+    pressure: { bg: '#3a2f5e', fg: '#b3a9ec' },
+    currents: { bg: '#123f44', fg: '#6fd3d9' },
+    currentsTide: { bg: '#123f44', fg: '#6fd3d9' },
+    rain: { bg: '#332d6b', fg: '#cecbf6' },
+    dustsm: { bg: '#54411a', fg: '#ffcf5c' },
+    default: { bg: '#454545', fg: '#e5e5e5' },
+};
+
 export const themeCss = (): string => {
     const v: Record<string, string | number> = {};
     for (const [k, x] of Object.entries(THEME)) {v[k] = typeof x === 'number' && PX.has(k) ? `${x}px` : x;}

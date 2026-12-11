@@ -99,6 +99,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   icon per layer (`src/ui/LayerIcon.svelte`, colours `LAYER_TINTS` in theme.ts), everywhere the list shows; the
   dashboard's section names are quiet grey with a coloured status at the right ("The boat" · green "live · 8 min ago",
   "Koen" · yellow "updated 13:00").
+- **The chart's tone and wind rows** (owner, 11 Dec; 1.2.17, her pick pending): theme.ts `CHART_TONE` ('light' like
+  Windy's point forecast, 'dark' like its compare forecasts, 'black') and `CHART_ROWS` ('one': on board then the
+  forecast; 'each': on board and a row per model, like compare forecasts). The row under the chart is now Windy's
+  coloured wind cells (every 6 hours, arrow and number, `windColor`), the measured ones with a red edge on top.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

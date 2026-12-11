@@ -50,6 +50,12 @@ export type Theme = typeof THEME;
 const PX = new Set(['radiusCard', 'radiusButton', 'radiusChip', 'radiusSmall', 'textSize', 'titleSize', 'wordmarkSize', 'panelGap']);
 
 /** CSS variables for the panel and the map marks (the map marks live outside the panel, so they go on :root) */
+/** how dark the dashboard's forecast chart is (owner, 11 Dec: she picks): 'light' like Windy's point forecast in the
+ *  light theme, 'dark' like its compare forecasts, 'black' like its point forecast */
+export const CHART_TONE: 'light' | 'dark' | 'black' = 'light';
+/** its wind rows: 'one' (on board, then the forecast) or 'each' (a row per model, like Windy's compare forecasts) */
+export const CHART_ROWS: 'one' | 'each' = 'one';
+
 /**
  * The round icons of "Things to look out for" (owner, 11 Dec, after Windy's internal tools): a dark tint of the layer's
  * colour behind a light glyph of the same colour, so each layer is told apart at a glance on Windy's greys.

@@ -6,13 +6,13 @@
     tap on phones) shows a tag: on board first, then each model, each with its arrow. It scrolls sideways: 150 px a day.
 -->
 <div class="mc { tone }">
-    <div class="side" class:arrows style:height={ arrows ? `${ 204 + bandRows.length * 28 }px` : null }>
+    <div class="side" class:arrows={ arrows && bandRows.length > 0 } style:height={ arrows && bandRows.length ? `${ 204 + bandRows.length * 28 }px` : null }>
         <span class="lt">{ W.dashTime }</span>
         <span class="lv">{ label }<br />{ unit }</span>
         {#if arrows}{#each bandRows as r, k (r.name)}<span class="la" class:ob={ r.board } style="top: { 207 + k * 28 }px">{ r.name }</span>{/each}{/if}
     </div>
     <div class="scroll" bind:this={ scroller }>
-        <div class="plot" class:arrows style:width="{ cw }px" style:height={ arrows ? `${ 204 + bandRows.length * 28 }px` : null }>
+        <div class="plot" class:arrows={ arrows && bandRows.length > 0 } style:width="{ cw }px" style:height={ arrows && bandRows.length ? `${ 204 + bandRows.length * 28 }px` : null }>
             {#each nights as n, i (i)}<span class="night" style="left: { n.x }px; width: { n.w }px"></span>{/each}
             {#each heads as h, i (i)}<span class="dayh" class:first={ i === 0 } style="left: { h.x }px; width: { h.w }px">{ h.text }</span>{/each}
             {#each hourTicks as h, i (i)}<span class="hour" class:mid={ h.mid } style="left: { h.x - 8 }px">{ h.text }</span>{/each}
@@ -37,8 +37,8 @@
                 {/if}
             </svg>
             {#if arrows}
-                <!-- like Windy's compare forecasts: a cell every 6 hours in the wind's colour, its arrow and its number.
-                     One row (what the boat measured before now, then the first or picked model), or a row each -->
+                <!-- like Windy's compare forecasts: a cell every 6 hours in the wind's colour, its arrow and its number,
+                     for the model picked by its chip -->
                 {#each bandRows as r, k (r.name)}
                     <div class="arow" style="top: { 202 + k * 28 }px">
                         {#each r.cells as a, i (i)}
@@ -105,8 +105,6 @@
     export let tone: 'light' | 'dark' | 'black' = 'light';
     /** a value's colour in the wind row (Windy's wind colours), from a value in the shown unit */
     export let cellColor: (v: number) => string = () => '#777';
-    /** the wind rows: 'one' (what the boat measured, then the forecast) or 'each' (on board and every model its own) */
-    export let rows: 'one' | 'each' = 'one';
 
     const dispatch = createEventDispatcher<{ cursor: { i: number | null; m: { t: number; v: number; d: number | null } | null } | null; focus: string | null }>();
     const COLORS = MODEL_COLORS;
@@ -171,23 +169,8 @@
     $: mArea = shown.length > 1 ? `M${xOf(shown[0].t).toFixed(1)} ${CH} ${shown.map(m => `L${xOf(m.t).toFixed(1)} ${y(m.v).toFixed(1)}`).join(' ')} L${xOf(shown[shown.length - 1].t).toFixed(1)} ${CH} Z` : '';
     $: mLast = shown.length ? [xOf(shown[shown.length - 1].t), y(shown[shown.length - 1].v)] : null;
 
-    // the wind rows: a cell every 6 hours (sun time). 'one': before now what the boat measured, after now the first
-    // model (or the one picked by its chip, all along); 'each': on board, then every model in its own row
+    // the wind row: a cell every 6 hours (sun time), the picked model's colour, arrow and number
     type Cell = { x: number; w: number; d: number; v: number; bg: string; board: boolean };
-    function boardCells(): Cell[] {
-        const out: Cell[] = [];
-        const step = 6 * H;
-        const w = (step / H) * PX_H;
-        for (let t = Math.ceil(sun(t0) / step) * step - (lon / 15) * H; t <= now; t += step) {
-            const near = shown.filter(m => m.t >= t && m.t < t + step);
-            const ds = near.filter(m => m.d !== null).map(m => m.d ?? 0);
-            if (near.length && ds.length) {
-                const v = near.reduce((a, m) => a + m.v, 0) / near.length;
-                out.push({ x: xOf(t), w, d: circMean(ds), v: Math.round(v), bg: cellColor(v), board: true });
-            }
-        }
-        return out;
-    }
     function modelCells(src: { values: (number | null)[]; dirs: (number | null)[] }, from: number): Cell[] {
         const out: Cell[] = [];
         const step = 6 * H;
@@ -203,24 +186,13 @@
         }
         return out;
     }
+    // only while a model is picked by its chip (owner, 11 Dec): that model's row; otherwise the hover tag carries the
+    // wind and its arrow for each model
     $: bandRows = (() => {
-        void xs; void shown; void focus;
+        void xs; void shown;
         const picked = focus ? lines.find(l => l.name === focus) : null;
-        if (rows === 'each') {
-            const out: { name: string; board: boolean; cells: Cell[] }[] = [];
-            if (shown.length) {out.push({ name: measuredLabel, board: true, cells: boardCells() });}
-            for (const l of lines) {out.push({ name: l.name, board: false, cells: modelCells(l, -Infinity) });}
-            return out;
-        }
-        const src = picked ?? lines[0];
-        const cells = [...(picked ? [] : boardCells()), ...(src ? modelCells(src, picked ? -Infinity : now) : [])];
-        return [{ name: W.dashDir, board: false, cells }];
+        return picked ? [{ name: picked.name, board: false, cells: modelCells(picked, -Infinity) }] : [];
     })();
-    function circMean(ds: number[]): number {
-        const e = ds.reduce((a, d) => a + Math.sin((d * Math.PI) / 180), 0);
-        const n = ds.reduce((a, d) => a + Math.cos((d * Math.PI) / 180), 0);
-        return ((Math.atan2(e, n) * 180) / Math.PI + 360) % 360;
-    }
 
     // days (where he is: sun time) and hours every 3 hours; nights from sunset to sunrise
     const sun = (t: number): number => t + (lon / 15) * H;

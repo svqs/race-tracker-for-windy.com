@@ -78,7 +78,7 @@
                 <ModelChart { W } ts={ chart.ts } models={ chartLines } label={ condLabel(open) } unit={ condUnit(open) } digits={ open === 'waves' ? 1 : 0 }
                     lat={ here.lat } lon={ here.lon } { now } arrows={ open !== 'waves' } { focus } on:focus={ e => (focus = e.detail) }
                     on:cursor={ e => (cur = e.detail) } measured={ measuredLine } measuredLabel={ W.dashMeasured }
-                    tone={ CHART_TONE } rows={ CHART_ROWS } cellColor={ v => windColor(v / toWind(1, speedUnit(S.wind))) } />
+                    tone={ CHART_TONE } cellColor={ v => windColor(v / toWind(1, speedUnit(S.wind))) } />
             {:else}
                 <small class="sub">{ chartLoading ? '…' : W.dashForecastNone }</small>
             {/if}
@@ -230,7 +230,7 @@
     import { dirName, fmtPosition } from '../lib/geo';
     import { fmtDist, distLabel, fmtSpeed, fmtTemp, windLabel, speedUnit, toWind } from '../lib/units';
     import ModelChart, { MODEL_COLORS } from './ModelChart.svelte';
-    import { CHART_ROWS, CHART_TONE, windColor } from '../lib/theme';
+    import { CHART_TONE, windColor } from '../lib/theme';
     import Chev from './Chev.svelte';
     import type { RaceInfo, TrackPoint, Hour, Settings } from '../lib/types';
     import type { RaceState } from '../lib/race';

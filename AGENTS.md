@@ -84,7 +84,7 @@ lists every test scenario and the checks to do by hand in real Windy.
   serves it to developer mode with the live test data. The public plugin and `data/race.json` are untouched.
 - **Measured on the boat** (owner, 8 Dec; dashboard, test plugin): track points can carry the boat's own readings
   (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. In Windy red
-  (`--rt-onBoard`): wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
+  #9D0300 (`--rt-onBoard`, owner 11 Dec; on the dark panel its lighter tint `--rt-onBoardLight` for dots and text): wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
   (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
   the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
   Only while a reading is under 90 minutes old; without readings nothing changes.

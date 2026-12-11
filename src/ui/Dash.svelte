@@ -105,8 +105,8 @@
                 <small class="lbl">{ W.dashBoatWind }</small>
                 <span class="sparkw"><small class="sparkmax">{ spark.max } { windLabel(speedUnit(S.wind)) }</small>
                 <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label={ W.dashBoatWind }>
-                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(228, 71, 61, 0.16))" />{/if}
-                    <path d={ spark.line } stroke="var(--rt-onBoard, #e4473d)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(157, 3, 0, 0.28))" />{/if}
+                    <path d={ spark.line } stroke="var(--rt-onBoard, #9d0300)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
                 </svg></span>
                 <span class="sparkx"><small>{ hhmm(spark.from, here.lon) }</small><small>{ W.dashNow }</small></span>
             {/if}
@@ -533,19 +533,19 @@
     .tile + .tile { border-left: 1px solid var(--rt-uLine, #4d4d4d); }
     .tl1 { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
     .src { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
-    .src.ob { color: var(--rt-onBoardLight, #ff9d94); }
-    .src i, .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rt-onBoard, #e4473d); flex: none; }
-    .live { box-shadow: 0 0 0 3px var(--rt-onBoardSoft, rgba(228, 71, 61, 0.16)); margin-right: 3px; }
+    .src.ob { color: var(--rt-onBoardLight, #ff7a6e); }
+    .src i, .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rt-onBoardLight, #ff7a6e); flex: none; }
+    .live { box-shadow: 0 0 0 3px var(--rt-onBoardSoft, rgba(157, 3, 0, 0.28)); margin-right: 3px; }
     .obc { border-top: 1px solid var(--rt-uLine, #4d4d4d); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
     .obc .tl1 small { font-size: 12px; }
     .obc .three b { font-size: 18px; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
     .obh { display: inline-flex; align-items: center; gap: 4px; }
-    .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #ff9d94); margin-left: 8px; }
+    .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #ff7a6e); margin-left: 8px; }
     .arrow.hd { font-size: 26px; margin: 0 2px 0 4px; }
     .arrow.model { color: var(--rt-uText, #f8f8f8); }
     .arrow.sm { font-size: 15px; margin: 0 2px 0 0; }
-    .avgtag.ob { border-color: var(--rt-onBoard, #e4473d); color: var(--rt-onBoardLight, #ff9d94); }
-    .avgtag.ob i { border-top-color: var(--rt-onBoard, #e4473d); }
+    .avgtag.ob { border-color: var(--rt-onBoardLight, #ff7a6e); color: var(--rt-onBoardLight, #ff7a6e); }
+    .avgtag.ob i { border-top-color: var(--rt-onBoardLight, #ff7a6e); }
     .sparkw { position: relative; display: block; }
     .sparkmax { position: absolute; left: 8px; top: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
     .spark { width: 100%; height: 70px; display: block; background: rgba(0, 0, 0, .18); border-radius: 8px; }

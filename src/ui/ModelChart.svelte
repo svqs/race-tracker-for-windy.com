@@ -19,18 +19,18 @@
             {#if nowX > 8}<span class="nowl" style="left: { nowX }px">{ W.dashNow }</span>{/if}
             <svg width={ cw } height={ CH } viewBox="0 0 { cw } { CH }" role="img" aria-label={ label }>
                 <defs>
-                    <linearGradient id="rt-mc-ob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e4473d" stop-opacity="0.22" /><stop offset="1" stop-color="#e4473d" stop-opacity="0.02" /></linearGradient>
+                    <linearGradient id="rt-mc-ob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9d0300" stop-opacity="0.22" /><stop offset="1" stop-color="#9d0300" stop-opacity="0.02" /></linearGradient>
                 </defs>
                 {#if nowX > 8}<line x1={ nowX } x2={ nowX } y1={ -22 } y2={ CH } stroke="#8a8a8a" stroke-width="1" stroke-dasharray="3 3" />{/if}
                 {#each lines as l (l.name)}
                     <path d={ l.d } stroke={ l.color } stroke-width={ focus === l.name ? 2.2 : 1.3 } stroke-dasharray="4 3" fill="none" opacity={ focus && focus !== l.name ? 0.3 : 1 } />
                 {/each}
                 {#if mArea}<path d={ mArea } fill="url(#rt-mc-ob)" opacity={ focus ? 0.4 : 1 } />{/if}
-                {#if mPath}<path d={ mPath } stroke="var(--rt-onBoard, #e4473d)" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity={ focus ? 0.45 : 1 } />{/if}
-                {#if mLast}<circle cx={ mLast[0] } cy={ mLast[1] } r="3.5" fill="var(--rt-onBoard, #e4473d)" stroke="#fff" stroke-width="1.5" />{/if}
+                {#if mPath}<path d={ mPath } stroke="var(--rt-onBoard, #9d0300)" stroke-width="2.6" fill="none" stroke-linejoin="round" stroke-linecap="round" opacity={ focus ? 0.45 : 1 } />{/if}
+                {#if mLast}<circle cx={ mLast[0] } cy={ mLast[1] } r="3.5" fill="var(--rt-onBoard, #9d0300)" stroke="#fff" stroke-width="1.5" />{/if}
                 {#if hovering && hx !== null}
                     <line x1={ hx } x2={ hx } y1="0" y2={ CH } stroke="#9a9a9a" stroke-width="1" />
-                    {#if hm}<circle cx={ xOf(hm.t) } cy={ y(hm.v) } r="4.5" fill="var(--rt-onBoard, #e4473d)" stroke="#fff" stroke-width="2" />{/if}
+                    {#if hm}<circle cx={ xOf(hm.t) } cy={ y(hm.v) } r="4.5" fill="var(--rt-onBoard, #9d0300)" stroke="#fff" stroke-width="2" />{/if}
                     {#if hi !== null}
                         {#each lines as l (l.name)}{#if l.values[hi] !== null && (!focus || focus === l.name)}<circle cx={ xs[hi] } cy={ y(l.values[hi] ?? 0) } r="3" fill={ l.color } stroke="#fff" stroke-width="1.5" />{/if}{/each}
                     {/if}
@@ -48,7 +48,7 @@
             {#if hovering && hx !== null && (hm || hi !== null)}
                 <div class="tip" style="left: { tipX }px">
                     <b>{ when(hm ? hm.t : hi !== null ? ts[hi] : 0) }</b>
-                    {#if hm}<span class="row ob"><i style="border-top: 2.6px solid var(--rt-onBoard, #e4473d)"></i><span>{ measuredLabel }</span><em>{#if hm.d !== null}<u style="transform: rotate({ hm.d + 180 }deg)">↑</u>{/if}</em><b>{ fmt(hm.v) }</b></span>{/if}
+                    {#if hm}<span class="row ob"><i style="border-top: 2.6px solid var(--rt-onBoard, #9d0300)"></i><span>{ measuredLabel }</span><em>{#if hm.d !== null}<u style="transform: rotate({ hm.d + 180 }deg)">↑</u>{/if}</em><b>{ fmt(hm.v) }</b></span>{/if}
                     {#if hi !== null}
                         {#each lines as l (l.name)}{#if l.values[hi] !== null}<span class="row" class:dim={ focus && focus !== l.name }><i style="border-top: 1.6px dashed { l.color }"></i><span>{ l.name }</span><em>{#if l.dirs[hi] !== null && l.dirs[hi] !== undefined}<u style="transform: rotate({ (l.dirs[hi] ?? 0) + 180 }deg)">↑</u>{/if}</em><b>{ fmt(l.values[hi]) }</b></span>{/if}{/each}
                     {/if}
@@ -58,7 +58,7 @@
     </div>
 </div>
 <div class="legend">
-    {#if mPath}<button class="chip" class:on={ !focus } on:click={ () => setFocus(null) }><i style="border-top: 2.6px solid var(--rt-onBoard, #e4473d)"></i>{ measuredLabel }</button>{/if}
+    {#if mPath}<button class="chip" class:on={ !focus } on:click={ () => setFocus(null) }><i style="border-top: 2.6px solid var(--rt-onBoard, #9d0300)"></i>{ measuredLabel }</button>{/if}
     {#each lines as l (l.name)}<button class="chip" class:on={ focus === l.name } on:click={ () => setFocus(focus === l.name ? null : l.name) }><i style="border-top: 1.6px dashed { l.color }"></i>{ l.name }</button>{/each}
 </div>
 
@@ -167,7 +167,7 @@
         }
         for (let t = Math.ceil(t0 / (3 * H)) * 3 * H; t <= now; t += 3 * H) {
             const near = shown.filter(m => Math.abs(m.t - t) <= 45 * 60e3 && m.d !== null);
-            if (near.length) {out.push({ x: xOf(t), d: circMean(near.map(m => m.d ?? 0)), color: 'var(--rt-onBoard, #e4473d)' });}
+            if (near.length) {out.push({ x: xOf(t), d: circMean(near.map(m => m.d ?? 0)), color: 'var(--rt-onBoard, #9d0300)' });}
         }
         const first = lines[0];
         if (first) {ts.forEach((t, i) => { const d = first.dirs[i]; if (t > now + 30 * 60e3 && d !== null && d !== undefined) {out.push({ x: xOf(t), d, color: '#6b6b6b' });} });}
@@ -279,7 +279,7 @@
     .tip { position: absolute; top: 50px; width: 160px; padding: 7px 9px; border-radius: 6px; background: #fff; box-shadow: 0 2px 10px rgba(0, 0, 0, .18); display: flex; flex-direction: column; gap: 3px; box-sizing: border-box; pointer-events: none; z-index: 2; font-size: 11px; color: #333; }
     .tip > b { font-weight: 600; padding-bottom: 3px; }
     .row { display: flex; align-items: center; gap: 6px; }
-    .row.ob { font-weight: 600; color: #c0332a; padding-bottom: 2px; }
+    .row.ob { font-weight: 600; color: #9d0300; padding-bottom: 2px; }
     .row.dim { opacity: .45; }
     .row i { width: 16px; height: 0; flex: none; }
     .row > span { flex: 1; min-width: 0; }

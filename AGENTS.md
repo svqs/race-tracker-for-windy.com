@@ -83,8 +83,8 @@ lists every test scenario and the checks to do by hand in real Windy.
   Galicia → Tenerife with the dashboard. publish-plugin has an `edition` choice (public / test). `npm run start:test`
   serves it to developer mode with the live test data. The public plugin and `data/race.json` are untouched.
 - **Measured on the boat** (owner, 8 Dec; dashboard, test plugin): track points can carry the boat's own readings
-  (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. In Windy red
-  #9D0300 (`--rt-onBoard`, owner 11 Dec; on the dark panel its lighter tint `--rt-onBoardLight` for dots and text): wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
+  (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. In white for now
+  (`--rt-onBoard`; owner 11 Dec: Windy red #9D0300 felt like something was wrong; white, aqua or sand sent to her to pick): wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
   (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
   the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
   Only while a reading is under 90 minutes old; without readings nothing changes.
@@ -99,9 +99,12 @@ lists every test scenario and the checks to do by hand in real Windy.
   icon per layer (`src/ui/LayerIcon.svelte`, colours `LAYER_TINTS` in theme.ts), everywhere the list shows; the
   dashboard's section names are quiet grey with a coloured status at the right ("The boat" · green "live · 8 min ago",
   "Koen" · yellow "updated 13:00").
-- **The chart in Windy's medium grey** (owner, 11 Dec; 1.2.18): theme.ts `CHART_TONE` = 'dark' (the compare-forecasts
-  greys; 'light' and 'black' kept). No wind row at rest: the hover tag carries each model's wind and arrow; tapping a
-  model's chip adds that model's row of Windy's coloured wind cells (every 6 hours, arrow and number, `windColor`).
+- **The chart in Windy's medium grey** (owner, 11 Dec; 1.2.19): theme.ts `CHART_TONE` = 'dark' (the compare-forecasts
+  greys; 'light' and 'black' kept). It starts where the models start, so every line runs from the left edge (the boat's
+  readings before that are kept in track.json, not drawn). Day names stay at the left while their day is in view. No
+  chips under the chart: the model is picked in the "All models" menu above it (next to the days menu); a picked model
+  gets its row of Windy's coloured wind cells (every 6 hours, arrow and number); the hover tag carries each model's wind
+  and arrow. The measured line is solid white, the models dashed in colour.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

@@ -70,13 +70,33 @@
                 <span class="bv"><b>{ head.value }</b><small>{ condUnit(open) }</small>{#if head.dir !== null}<span class="arrow hd" class:model={ head.kind !== 'board' } style="transform: rotate({ head.dir + 180 }deg)" aria-hidden="true">↑</span>{/if}<span class="avgtag" class:ob={ head.kind === 'board' }><i style={ head.color ? `border-top: 2px dashed ${head.color}` : '' }></i>{ head.tag }</span></span>
                 <span class="bt"><b class:past={ cur !== null }>{ head.when }</b>{#if spread && head.kind !== 'board'}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
             </span>
+            <!-- which model (owner, 11 Dec: picked here, no chips under the chart) and how many days -->
             <span class="pick">
-                <span class="sel">{ fill(W.dashModels, { n: chartLines.length }) }</span>
-                <button class="sel" on:click={ () => { span = span === 5 ? 10 : 5; } }>{ fill(W.dashDaysPick, { n: span }) }<Chev down /></button>
+                <span class="mw">
+                    <button class="sel" on:click={ () => (menu = menu === 'models' ? null : 'models') } aria-expanded={ menu === 'models' }>
+                        {#if focus}<i class="sw" style="border-top-color: { MODEL_COLORS[chartLines.findIndex(l => l.name === focus) % MODEL_COLORS.length] }"></i>{ focus }{:else}{ fill(W.dashModels, { n: chartLines.length }) }{/if}<Chev down />
+                    </button>
+                    {#if menu === 'models'}
+                        <span class="menu">
+                            <button class:on={ !focus } on:click={ () => { focus = null; menu = null; } }>{ fill(W.dashModels, { n: chartLines.length }) }</button>
+                            {#each chartLines as l, i (l.name)}
+                                <button class:on={ focus === l.name } on:click={ () => { focus = l.name; menu = null; } }><i class="sw" style="border-top-color: { MODEL_COLORS[i % MODEL_COLORS.length] }"></i>{ l.name }</button>
+                            {/each}
+                        </span>
+                    {/if}
+                </span>
+                <span class="mw">
+                    <button class="sel" on:click={ () => (menu = menu === 'days' ? null : 'days') } aria-expanded={ menu === 'days' }>{ fill(W.dashDaysPick, { n: span }) }<Chev down /></button>
+                    {#if menu === 'days'}
+                        <span class="menu">
+                            {#each SPANS as d (d)}<button class:on={ span === d } on:click={ () => { span = d; menu = null; } }>{ fill(W.dashDaysPick, { n: d }) }</button>{/each}
+                        </span>
+                    {/if}
+                </span>
             </span>
             {#if chart && chartLines.length}
                 <ModelChart { W } ts={ chart.ts } models={ chartLines } label={ condLabel(open) } unit={ condUnit(open) } digits={ open === 'waves' ? 1 : 0 }
-                    lat={ here.lat } lon={ here.lon } { now } arrows={ open !== 'waves' } { focus } on:focus={ e => (focus = e.detail) }
+                    lat={ here.lat } lon={ here.lon } { now } arrows={ open !== 'waves' } { focus }
                     on:cursor={ e => (cur = e.detail) } measured={ measuredLine } measuredLabel={ W.dashMeasured }
                     tone={ CHART_TONE } cellColor={ v => windColor(v / toWind(1, speedUnit(S.wind))) } />
             {:else}
@@ -351,6 +371,9 @@
     let cur: { i: number | null; m: { t: number; v: number; d: number | null } | null } | null = null;
     /** the model picked by its chip in the chart (null: what the boat measured) */
     let focus: string | null = null;
+    /** the open menu over the chart */
+    let menu: null | 'models' | 'days' = null;
+    const SPANS: (5 | 10)[] = [5, 10];
     let models: Models | null = null;
     let chartLoading = false;
     let modelsKey = '';
@@ -532,6 +555,13 @@
     .tab { height: 26px; padding: 0 11px; border-radius: 13px; border: 1px solid var(--rt-uOutline, #5a5a5a); font-size: 12px; font-weight: 500; }
     .tab.on { border-color: var(--rt-highlight, #d49500); background: var(--rt-highlight, #d49500); color: #fff; }
     .pick { display: flex; gap: 8px; }
+    .mw { position: relative; }
+    .sw { display: inline-block; width: 14px; height: 0; border-top: 2px dashed; margin-right: 2px; }
+    .menu { position: absolute; left: 0; top: 32px; z-index: 5; min-width: 140px; padding: 4px; border-radius: 8px; background: var(--rt-uGround, #2e2e2e);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, .4); display: flex; flex-direction: column; }
+    .menu button { display: flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 6px; font-size: 12px; text-align: left; color: var(--rt-uSub, #b0b0b0); }
+    .menu button:hover { background: rgba(255, 255, 255, .06); }
+    .menu button.on { color: var(--rt-uText, #f8f8f8); background: rgba(255, 255, 255, .08); }
     .sel { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--rt-uGround, #2e2e2e); font-size: 12px; }
     .grid3, .grid2 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--rt-uLine, #4d4d4d); }
     .grid2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

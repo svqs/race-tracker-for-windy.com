@@ -27,9 +27,9 @@ export const THEME = {
     // the forecast card: Windy's dark content (docs.windy-plugins.com/styles: @color-gray-dark bg, @color-gray-light text,
     // @color-gray lines, @color-orange for UI elements, @color-orange-light for icons)
     condBg: '#4d4d4d', condLine: '#6b6b6b', condText: '#e5e5e5', condSub: 'rgba(229, 229, 229, 0.62)', condChip: '#d49500', condChipText: '#ffffff', condIcon: '#ffe3a1',
-    // measured on the boat (its own instruments): Windy red #9D0300 (owner, 11 Dec), so it never looks like a forecast;
-    // a lighter tint for dots, arrows and small text on the dark panel (the red itself is too dark there), a soft one for fills
-    onBoard: '#9d0300', onBoardSoft: 'rgba(157, 3, 0, 0.28)', onBoardLight: '#ff7a6e',
+    // measured on the boat (its own instruments): white for now (owner, 11 Dec: the red felt like something was wrong;
+    // white, aqua #38c6d4 / #7fe3ec or sand #d9b36a / #ecd29c sent to her to pick); the forecasts stay coloured and dashed
+    onBoard: '#ffffff', onBoardSoft: 'rgba(255, 255, 255, 0.18)', onBoardLight: '#ffffff',
     uGround: '#2e2e2e', uCard: '#3c3c3c', uLine: '#4d4d4d', uText: '#f8f8f8', uSub: '#b0b0b0',
     uOutline: '#5a5a5a', uInk: '#1c1c1c', uQuiet: '#7a7a7a', uHoverBg: '#424242', uHoverLine: '#777777', star: '#d49500',
     // big action buttons

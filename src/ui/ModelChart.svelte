@@ -14,12 +14,12 @@
     <div class="scroll" bind:this={ scroller }>
         <div class="plot" class:arrows={ arrows && bandRows.length > 0 } style:width="{ cw }px" style:height={ arrows && bandRows.length ? `${ 204 + bandRows.length * 28 }px` : null }>
             {#each nights as n, i (i)}<span class="night" style="left: { n.x }px; width: { n.w }px"></span>{/each}
-            {#each heads as h, i (i)}<span class="dayh" class:first={ i === 0 } style="left: { h.x }px; width: { h.w }px">{ h.text }</span>{/each}
+            {#each heads as h, i (i)}<span class="dayh" class:first={ i === 0 } style="left: { h.x }px; width: { h.w }px"><span>{ h.text }</span></span>{/each}
             {#each hourTicks as h, i (i)}<span class="hour" class:mid={ h.mid } style="left: { h.x - 8 }px">{ h.text }</span>{/each}
             {#if nowX > 8}<span class="nowl" style="left: { nowX }px">{ W.dashNow }</span>{/if}
             <svg width={ cw } height={ CH } viewBox="0 0 { cw } { CH }" role="img" aria-label={ label }>
                 <defs>
-                    <linearGradient id="rt-mc-ob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color={ tone === 'light' ? '#9d0300' : '#ff7a6e' } stop-opacity={ tone === 'light' ? 0.22 : 0.18 } /><stop offset="1" stop-color={ tone === 'light' ? '#9d0300' : '#ff7a6e' } stop-opacity="0.02" /></linearGradient>
+                    <linearGradient id="rt-mc-ob" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color: var(--ob); stop-opacity: 0.2" /><stop offset="1" style="stop-color: var(--ob); stop-opacity: 0.02" /></linearGradient>
                 </defs>
                 {#if nowX > 8}<line x1={ nowX } x2={ nowX } y1={ -22 } y2={ CH } stroke="var(--now)" stroke-width="1" stroke-dasharray="3 3" />{/if}
                 {#each lines as l (l.name)}
@@ -64,10 +64,6 @@
         </div>
     </div>
 </div>
-<div class="legend">
-    {#if mPath}<button class="chip" class:on={ !focus } on:click={ () => setFocus(null) }><i style="border-top: 2.6px solid var(--rt-onBoardLight, #ff7a6e)"></i>{ measuredLabel }</button>{/if}
-    {#each lines as l (l.name)}<button class="chip" class:on={ focus === l.name } on:click={ () => setFocus(focus === l.name ? null : l.name) }><i style="border-top: 1.6px dashed { l.color }"></i>{ l.name }</button>{/each}
-</div>
 
 <script context="module" lang="ts">
     /** the models' colours, in their order (the dashboard's header uses them too) */
@@ -106,7 +102,7 @@
     /** a value's colour in the wind row (Windy's wind colours), from a value in the shown unit */
     export let cellColor: (v: number) => string = () => '#777';
 
-    const dispatch = createEventDispatcher<{ cursor: { i: number | null; m: { t: number; v: number; d: number | null } | null } | null; focus: string | null }>();
+    const dispatch = createEventDispatcher<{ cursor: { i: number | null; m: { t: number; v: number; d: number | null } | null } | null }>();
     const COLORS = MODEL_COLORS;
     const PX_H = 150 / 24;
     const CH = 150;
@@ -114,14 +110,13 @@
     let hovering = false;
     let scroller: HTMLDivElement;
 
-    function setFocus(f: string | null) {
-        focus = f;
-        dispatch('focus', f);
-    }
 
     // the chart starts at the first row or the first reading (up to a day back), whichever is earlier
     $: shown = measured.filter(m => m.t >= now - 26 * H && m.t <= now + H);
-    $: t0 = Math.min(ts[0] ?? now, shown[0]?.t ?? now);
+    // the chart starts where the models start (owner, 11 Dec: the lines from the left edge); without models, where the
+    // boat's readings start. Past forecasts kept by the Action, when there are any, come in as rows before now.
+    $: firstModel = ts.find((_, i) => models.some(l => l.values[i] !== null && l.values[i] !== undefined));
+    $: t0 = firstModel ?? Math.min(ts[0] ?? now, shown[0]?.t ?? now);
     $: tEnd = ts[ts.length - 1] ?? now;
     $: cw = Math.max(200, Math.round(((tEnd - t0) / H) * PX_H) + 8);
     const xOfAt = (t: number, from: number): number => 4 + ((t - from) / H) * PX_H;
@@ -158,15 +153,16 @@
     }
     $: lines = models.map((m, i) => ({ ...m, color: COLORS[i % COLORS.length], d: (void xs, void top, path(m.values)) }));
     // the measured line: by time, broken where readings are more than two hours apart, with a soft fill below
+    $: inView = shown.filter(m => m.t >= t0);
     $: mPath = (() => {
         let d = '';
-        shown.forEach((m, i) => {
-            const gap = i === 0 || m.t - shown[i - 1].t > 2 * H;
+        inView.forEach((m, i) => {
+            const gap = i === 0 || m.t - inView[i - 1].t > 2 * H;
             d += `${gap ? 'M' : ' L'}${xOf(m.t).toFixed(1)} ${y(m.v).toFixed(1)}`;
         });
         return d;
     })();
-    $: mArea = shown.length > 1 ? `M${xOf(shown[0].t).toFixed(1)} ${CH} ${shown.map(m => `L${xOf(m.t).toFixed(1)} ${y(m.v).toFixed(1)}`).join(' ')} L${xOf(shown[shown.length - 1].t).toFixed(1)} ${CH} Z` : '';
+    $: mArea = inView.length > 1 ? `M${xOf(inView[0].t).toFixed(1)} ${CH} ${inView.map(m => `L${xOf(m.t).toFixed(1)} ${y(m.v).toFixed(1)}`).join(' ')} L${xOf(inView[inView.length - 1].t).toFixed(1)} ${CH} Z` : '';
     $: mLast = shown.length ? [xOf(shown[shown.length - 1].t), y(shown[shown.length - 1].v)] : null;
 
     // the wind row: a cell every 6 hours (sun time), the picked model's colour, arrow and number
@@ -205,7 +201,7 @@
     $: heads = [t0, ...dayStarts.filter(d => d < tEnd)].map((d, i, list) => {
         const x = i === 0 ? 0 : xOf(d);
         const x1 = i + 1 < list.length ? xOf(list[i + 1]) : cw;
-        return { x, w: Math.max(0, x1 - x), text: x1 - x > 70 ? dayName(sun(d) + (i === 0 ? 0 : 1), true) : '' };
+        return { x, w: Math.max(0, x1 - x), text: x1 - x > 24 ? dayName(sun(d) + (i === 0 ? 0 : 1), x1 - x > 110) : '' };
     });
     $: hourTicks = (() => {
         const out: { x: number; text: string; mid: boolean }[] = [];
@@ -247,7 +243,7 @@
         const x = ((e.clientX - r.left) / r.width) * cw;
         const t = t0 + ((x - 4) / PX_H) * H;
         let m: typeof hm = null;
-        for (const s of shown) { if (Math.abs(s.t - t) <= 45 * 60e3 && (!m || Math.abs(s.t - t) < Math.abs(m.t - t))) {m = s;} }
+        for (const s of inView) { if (Math.abs(s.t - t) <= 45 * 60e3 && (!m || Math.abs(s.t - t) < Math.abs(m.t - t))) {m = s;} }
         let i: number | null = null;
         ts.forEach((v, k) => { if (Math.abs(v - t) <= 1.5 * H && (i === null || Math.abs(v - t) < Math.abs(ts[i] - t))) {i = k;} });
         if (i !== null && !lines.some(l => l.values[i ?? 0] !== null)) {i = null;}
@@ -271,7 +267,7 @@
 
 <style>
     /* the three tones (owner, 11 Dec): colours as variables, the layout the same */
-    .mc { --bg: #f7f7f7; --side: #eeeeee; --night: #e9e8f3; --text: #555; --strong: #222; --grid: #d9d9d9; --tip: #fff; --tipText: #333; --now: #8a8a8a; --ob: var(--rt-onBoard, #9d0300);
+    .mc { --bg: #f7f7f7; --side: #eeeeee; --night: #e9e8f3; --text: #555; --strong: #222; --grid: #d9d9d9; --tip: #fff; --tipText: #333; --now: #8a8a8a; --ob: #2b2c30;
         display: flex; background: var(--bg); border-radius: 8px; overflow: hidden; color: var(--text); }
     .mc.dark { --bg: #2b2c30; --side: #232427; --night: #222327; --text: #b9bbc0; --strong: #eceef2; --grid: #3c3d42; --tip: #3a3b40; --tipText: #eceef2; --now: #8f9196; --ob: var(--rt-onBoardLight, #ff7a6e); }
     .mc.black { --bg: #17181b; --side: #111214; --night: #0e0f11; --text: #a9abb0; --strong: #f2f3f5; --grid: #2a2b2f; --tip: #2b2c30; --tipText: #f2f3f5; --now: #7d7f84; --ob: var(--rt-onBoardLight, #ff7a6e); }
@@ -284,7 +280,9 @@
     .plot { position: relative; height: 196px; }
     .night { position: absolute; top: 22px; height: 174px; background: var(--night); }
     .plot.arrows .night { height: 178px; }
-    .dayh { position: absolute; top: 0; height: 22px; line-height: 22px; overflow: hidden; box-sizing: border-box; padding-left: 8px; font-size: 12px; color: var(--strong); white-space: nowrap; border-left: 1px solid var(--grid); }
+    /* the day's name stays at the left while its day is in view (owner, 11 Dec), then the next day's pushes it out */
+    .dayh > span { position: sticky; left: 8px; }
+    .dayh { position: absolute; top: 0; height: 22px; line-height: 22px; overflow: hidden; box-sizing: border-box; padding: 0 8px; font-size: 12px; color: var(--strong); white-space: nowrap; border-left: 1px solid var(--grid); }
     .dayh.first { border-left: 0; }
     .hour { position: absolute; top: 24px; width: 16px; text-align: center; font-size: 10.5px; color: var(--text); }
     .hour.mid { color: var(--strong); }
@@ -307,8 +305,4 @@
     .row em { font-style: normal; width: 12px; flex: none; text-align: center; }
     .row u { display: inline-block; text-decoration: none; font-size: 12px; line-height: 1; }
     .row b { font-weight: 600; min-width: 40px; text-align: right; }
-    .legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-    .chip { display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 13px; border: 1px solid var(--rt-uLine, #4d4d4d); background: transparent; color: var(--rt-uSub, #b0b0b0); font: inherit; font-size: 11.5px; cursor: pointer; }
-    .chip.on { border-color: var(--rt-uText, #f8f8f8); color: var(--rt-uText, #f8f8f8); }
-    .chip i { width: 16px; height: 0; }
 </style>

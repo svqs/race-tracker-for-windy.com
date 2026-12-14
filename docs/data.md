@@ -144,7 +144,7 @@ comes from (°), `gust` the strongest of those minutes (knots), `hdg` heading (�
 (knots), `sea` sea temperature (°C). The dashboard shows them (AGENTS.md, "Measured on the boat").
 
 **The private test plugin** reads `data/test/` (race.json with this feed and `"from": "oldest"`: the first runs read
-everything ActisenseCloud still keeps, 600 blocks a run; track.json; actisense.json). update-track runs it as its own
+everything ActisenseCloud still keeps, 3000 blocks (about two days) a run; track.json; actisense.json). update-track runs it as its own
 step after the public positions; it never holds them up.
 
 On the boat: upload every 60 seconds while moving (console → the device → Configuration), and a micro SD card in the

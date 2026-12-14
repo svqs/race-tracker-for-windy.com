@@ -212,9 +212,10 @@ export function points(list, have = [], start = 0) {
 /**
  * Reads new blocks since the cursor and turns them into samples; returns { samples, cursor, blocks }.
  * cursor null: the first run. from "oldest": everything ActisenseCloud still keeps (7 days); otherwise the newest 50.
- * At most maxBlocks a run (the rest next run): a block is about a minute of the boat's network, ~100 kB.
+ * At most maxBlocks a run (the rest next run): a block is about a minute of the boat's network, ~100 kB; 3000 is about
+ * two days, so a slow schedule never falls behind the 7 days ActisenseCloud keeps (600 read only ~10 hours; 14 Dec).
  */
-export async function readActisense({ device, token, cursor, from, base = 'https://app.acti-cloud.com/api/v2', maxBlocks = 600 }) {
+export async function readActisense({ device, token, cursor, from, base = 'https://app.acti-cloud.com/api/v2', maxBlocks = 3000 }) {
     if (!device) throw new Error('race.json "feed" needs the gateway\'s "device", e.g. "W2K-348447"');
     if (!token) throw new Error('the secret ACTISENSE_TOKEN is missing (ActisenseCloud console → Settings → API Tokens)');
     const dev = `${base.replace(/\/$/, '')}/devices/${encodeURIComponent(device)}/rawData`;

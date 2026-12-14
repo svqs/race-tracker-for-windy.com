@@ -88,7 +88,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   (`src/ui/Station.svelte`) and the arrows in the labels' grey (`--rt-onBoardText`, `--rt-onBoardIcon`); colour only where the
   boat's wind is opened: its line in sky blue (`--rt-onBoard` #62b6f0), a filled blue "On board" button
   (`--rt-onBoardButton`) and its row in the hover tag: wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
-  (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
+  ("Live" in green with a soft pulse; wind from, sea, boat speed; opened, owner's pick A of 14 Dec: the big number with
+  "now · last reading", "Gusts up to", the last 24 hours averaged over an hour every half hour of the boat's own time
+  in sky blue with the gusts dotted, drag or hover along it and the number, arrow, time and gusts follow, let go and it's
+  back to now; then speeds, heading, sea),
   the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
   Only while a reading is under 90 minutes old; without readings nothing changes.
 - **Boat first, then Koen** (owner, 8 Dec; 1.2.14): with readings from the boat, Find's page is two cards: "The boat"

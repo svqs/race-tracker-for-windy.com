@@ -2,13 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Race Tracker · on-board colour and the boat's live wind</title>
+<title>Race Tracker · the boat's wind, opened</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-    :root { --ob: #5dcaa5; --obSoft: rgba(93, 202, 165, .16); --bg: #2e2e2e; --card: #3c3c3c; --line: #4d4d4d; --text: #f8f8f8; --sub: #b0b0b0; }
-    body[data-c="blue"] { --ob: #85b7eb; --obSoft: rgba(133, 183, 235, .16); }
-    body[data-c="green"] { --ob: #5dcaa5; --obSoft: rgba(93, 202, 165, .16); }
-    body[data-c="orange"] { --ob: #f0a35e; --obSoft: rgba(240, 163, 94, .16); }
+    :root { --ob: #62b6f0; --obSoft: rgba(98, 182, 240, .16); --live: #62b6f0; --liveSoft: rgba(98, 182, 240, .35); --bg: #2e2e2e; --card: #3c3c3c; --line: #4d4d4d; --text: #f8f8f8; --sub: #b0b0b0; }
+    body[data-l="green"] { --live: #50c878; --liveSoft: rgba(80, 200, 120, .35); }
     * { box-sizing: border-box; }
     body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: 24px; }
     h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
@@ -23,7 +21,7 @@
     .note { font-size: 12px; color: var(--sub); margin: 8px 2px 0; max-width: 350px; }
 
     /* the station icon */
-    .st { width: 14px; height: 14px; color: var(--ob); flex: none; vertical-align: -2px; }
+    .st { width: 14px; height: 14px; color: var(--sub); flex: none; vertical-align: -2px; }
     .st.big { width: 16px; height: 16px; }
 
     /* tiles */
@@ -46,12 +44,15 @@
     /* the live panel */
     .live { padding: 14px; }
     .lh { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 13px; }
-    .lh .dot { width: 6px; height: 6px; border-radius: 50%; background: #50b450; margin-left: auto; }
-    .lh .ago { color: #7fd07f; font-size: 12px; }
+    .lh b { color: var(--live); font-weight: 600; }
+    .lh .dot { position: relative; width: 7px; height: 7px; border-radius: 50%; background: var(--live); margin: 0 2px 0 1px; }
+    .lh .dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: var(--liveSoft); animation: pulse 2s ease-out infinite; }
+    @keyframes pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(3); opacity: 0; } }
+    .lh .ago { color: var(--sub); }
     .now { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 2px; min-height: 52px; }
     .now b { font-size: 46px; font-weight: 300; line-height: 1; }
     .now em { font-style: normal; color: var(--sub); font-size: 13px; }
-    .now .ar { display: inline-block; font-size: 20px; color: var(--ob); margin-left: 4px; }
+    .now .ar { display: inline-block; font-size: 20px; color: var(--sub); margin-left: 4px; }
     .now .when { margin-left: auto; align-self: center; text-align: right; font-size: 12px; color: var(--sub); line-height: 1.3; }
     .now .when strong { display: block; color: var(--text); font-weight: 500; font-size: 13px; }
     .gl { font-size: 12.5px; color: var(--sub); margin-bottom: 8px; }
@@ -72,35 +73,17 @@
     .steps button { width: 32px; height: 28px; border-radius: 8px; border: 0; background: #4a4a4a; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
     .steps button:disabled { opacity: .35; cursor: default; }
     .steps .lbl { flex: 1; text-align: center; font-size: 12.5px; color: var(--sub); }
-    .steps .lbl.nowl { color: var(--ob); }
+    .steps .lbl.nowl { color: var(--live); }
 </style>
 </head>
-<body data-c="green">
+<body data-l="blue">
 
-<h1>The boat's own readings</h1>
+<h1>The boat's wind, opened</h1>
 <div class="pick" id="pick">
-    <button data-c="blue"><i style="background:#85b7eb"></i>Blue</button>
-    <button data-c="green" class="on"><i style="background:#5dcaa5"></i>Green</button>
-    <button data-c="orange"><i style="background:#f0a35e"></i>Orange</button>
+    <button data-l="blue" class="on"><i style="background:#62b6f0"></i>Live in blue</button>
+    <button data-l="green"><i style="background:#50c878"></i>Live in green</button>
 </div>
-
-<h2>Where the colour shows</h2>
-<div class="row">
-    <div class="card">
-        <div class="tiles">
-            <span><small>Wind</small><b>10<em>kt</em></b><span class="src"><svg class="st"><use href="#station"/></svg>on board</span></span>
-            <span><small>Gusts</small><b>14<em>kt</em></b><span class="src"><svg class="st"><use href="#station"/></svg>on board</span></span>
-            <span><small>Waves</small><b>1.0<em>m</em></b><span class="src fc">forecast</span></span>
-        </div>
-        <div class="fcc">
-            <div class="hd"><b>12</b><em>kt</em><span class="pill"><svg class="st"><use href="#station"/></svg>On board</span></div>
-            <svg id="fcsvg" viewBox="0 0 320 110" preserveAspectRatio="none"></svg>
-        </div>
-    </div>
-</div>
-<p class="note">The weather-station icon replaces the dot wherever a number comes from the boat. In the forecast chart the boat's line is smoothed the same way as below.</p>
-
-<h2>The boat's wind, opened: two ways to go through it</h2>
+<h2>Two ways to go through it</h2>
 <div class="row">
     <div>
         <p class="tag">A · DRAG ALONG THE LINE</p>
@@ -147,7 +130,7 @@ const arrow = d => `<span class="ar" style="transform:rotate(${d + 180}deg)">↑
 const smooth = pts => { if (pts.length < 2) return ''; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2; d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d; };
 
 // forecast chart snippet: smoothed measured line + three dashed models
-(() => {
+false && (() => {
     const W = 320, H = 110, from = NOW - 14 * 3600e3, to = NOW + 30 * 3600e3, x = t => (t - from) / (to - from) * W, y = v => H - 8 - v / 26 * (H - 16);
     const pts = half.filter(p => p.t >= from).map(p => [x(p.t), y(p.tws)]);
     const nx = x(NOW);
@@ -165,7 +148,7 @@ const rows = () => `<span class="rows">
     <span><span>Boat speed</span><b>11.6 kt</b></span>
     <span><span>Sea</span><b>22 °C</b></span>
 </span>`;
-const head = `<div class="lh"><svg class="st big"><use href="#station"/></svg>On the boat<span class="dot"></span><span class="ago">live · 8 min ago</span></div>`;
+const head = `<div class="lh"><svg class="st big"><use href="#station"/></svg><span class="dot"></span><b>Live</b><span class="ago">· 8 min ago</span></div>`;
 
 // A: drag along a smoothed line
 (() => {
@@ -232,7 +215,7 @@ const head = `<div class="lh"><svg class="st big"><use href="#station"/></svg>On
 
 document.getElementById('pick').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
-    document.body.dataset.c = b.dataset.c;
+    document.body.dataset.l = b.dataset.l;
     for (const x of document.querySelectorAll('#pick button')) x.classList.toggle('on', x === b);
 });
 </script>

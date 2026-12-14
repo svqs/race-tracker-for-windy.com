@@ -6,6 +6,7 @@
 Every scenario is written up in docs/testing.md (section S). Exits with 1 if any check fails, and prints a table.
 Screenshots of each scenario go to /tmp/racetrack-scenarios (or the folder given as the first argument).
 """
+import re
 import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -400,7 +401,14 @@ with sync_playwright() as p:
     check('S23 dashboard: "Live" with wind from, sea, boat speed', all(k in text(pg, '.dash .obc') for k in ('Live', 'Wind from', 'Sea', 'Boat speed', '°C')), text(pg, '.dash .obc'))
     pg.click('.dash .obc'); pg.wait_for_timeout(500)
     rows = text(pg, '.dash .more .rows')
-    check('S23 on the boat, opened: the last 24 hours of wind, gust, speeds, heading, sea, last reading', pg.locator('.dash .spark').count() == 1 and all(k in rows for k in ('Strongest gust', 'Speed through water', 'Speed over ground', 'Heading', 'Sea', 'Last reading')), rows)
+    check('S23 on the boat, opened: the last 24 hours as a smooth line with dotted gusts, now and the last reading over it; speeds, heading, sea under it', pg.locator('.dash .bwc svg path[stroke-dasharray]').count() >= 1 and 'now' in text(pg, '.dash .more .when') and 'last reading' in text(pg, '.dash .more .when') and 'Gusts up to' in text(pg, '.dash .more .gl') and all(k in rows for k in ('Speed through water', 'Speed over ground', 'Heading', 'Sea')), (rows, text(pg, '.dash .more .when')))
+    check('S23 "Live" in green with a pulse, closed and opened', pg.locator('.dash .more .obh .livew').count() == 1 and pg.locator('.dash .more .obh .pulse').count() == 1, text(pg, '.dash .more .obh'))
+    bwb = pg.locator('.dash .bwc').bounding_box()
+    pg.mouse.move(bwb['x'] + bwb['width'] * 0.4, bwb['y'] + bwb['height'] / 2); pg.wait_for_timeout(250)
+    when = text(pg, '.dash .more .when')
+    check('S23 the boat\'s wind: hovering (or dragging) picks a time: its average, arrow and gusts, a cursor and a dot', re.search(r'\d\d:\d\d', when) is not None and 'average around then' in when and pg.locator('.dash .bwcur').count() == 1 and pg.locator('.dash .bwdot').count() == 1, when)
+    pg.mouse.move(5, 5); pg.wait_for_timeout(250)
+    check('S23 the boat\'s wind: letting go goes back to now', 'now' in text(pg, '.dash .more .when') and pg.locator('.dash .bwcur').count() == 0, text(pg, '.dash .more .when'))
     pg.click('.dash .more .x'); pg.wait_for_timeout(300)
     pg.click('.dash .grid3 .tile >> nth=0'); pg.wait_for_timeout(1500)
     pg.mouse.move(5, 5); pg.wait_for_timeout(200)  # the chart opens under the pointer: away from it, so it shows now

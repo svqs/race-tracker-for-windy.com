@@ -115,34 +115,44 @@
         </div>
     {/if}
 
-    <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec), the on-board green -->
+    <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec). Opened (owner's pick A,
+         14 Dec): the last 24 hours averaged over an hour, so a single puff never spikes it, the gusts as a thin dotted line;
+         drag (or hover) along it and the big number, arrow and time follow; let go and it's back to now -->
     {#if board && open === 'board'}
         <div class="more">
-            <span class="ch"><small class="obh"><Station />{ W.dashLive } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="ch"><small class="obh"><Station /><i class="pulse"></i><b class="livew">{ W.dashLive }</b> · { boardAgo }</small><button class="x" on:click={ () => { open = null; pick = null; } } aria-label={ W.dashClose }><Chev on /></button></span>
             <span class="big">
-                <span class="bv"><b>{ board.on?.tws !== null && board.on?.tws !== undefined ? Math.round(toWind(board.on.tws, speedUnit(S.wind))) : '–' }</b><small>{ windLabel(speedUnit(S.wind)) }</small>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span><small>{ dirName(board.on.twd) }</small>{/if}</span>
+                <span class="bv"><b>{ shownWind !== null ? Math.round(toWind(shownWind, speedUnit(S.wind))) : '–' }</b><small>{ windLabel(speedUnit(S.wind)) }</small>{#if shownDir !== null}<span class="arrow" style="transform: rotate({ shownDir + 180 }deg)" aria-hidden="true">↑</span><small>{ dirName(shownDir) }</small>{/if}</span>
+                <span class="when"><strong>{ pick ? hhmm(pick.t, here.lon) : W.dashNow }</strong><small>{ pick ? W.dashAround : fill(W.dashLastAt, { time: hhmm(board.t, here.lon) }) }</small></span>
             </span>
-            {#if spark}
-                <small class="lbl">{ W.dashBoatWind }</small>
-                <span class="sparkw"><small class="sparkmax">{ spark.max } { windLabel(speedUnit(S.wind)) }</small>
-                <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label={ W.dashBoatWind }>
-                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(98, 182, 240, 0.18))" />{/if}
-                    <path d={ spark.line } stroke="var(--rt-onBoard, #62b6f0)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
-                </svg></span>
-                <span class="sparkx"><small>{ hhmm(spark.from, here.lon) }</small><small>{ W.dashNow }</small></span>
+            {#if shownGust !== null}<small class="gl">{ W.dashGustsUpTo } <b>{ Math.round(toWind(shownGust, speedUnit(S.wind))) } { windLabel(speedUnit(S.wind)) }</b></small>{/if}
+            {#if bw}
+                <!-- svelte-ignore a11y-no-static-element-interactions -->
+                <span class="bwc" bind:this={ bwEl } on:pointerdown={ bwDown } on:pointermove={ bwMove } on:pointerleave={ () => (pick = null) } on:pointerup={ e => { if (e.pointerType !== 'mouse') {pick = null;} } } role="img" aria-label={ W.dashBoatWind }>
+                    <svg viewBox="0 0 300 96" preserveAspectRatio="none">
+                        {#each bw.grid as g}<line x1="0" x2="300" y1={ g } y2={ g } stroke="var(--rt-uLine, #4d4d4d)" stroke-width="1" vector-effect="non-scaling-stroke" />{/each}
+                        {#each bw.areas as a}<path d={ a } fill="var(--rt-onBoardSoft, rgba(98, 182, 240, 0.18))" />{/each}
+                        {#each bw.gusts as g}<path d={ g } stroke="var(--rt-onBoard, #62b6f0)" stroke-opacity="0.6" stroke-width="1.2" stroke-dasharray="1.5 3" fill="none" stroke-linecap="round" vector-effect="non-scaling-stroke" />{/each}
+                        {#each bw.lines as l}<path d={ l } stroke="var(--rt-onBoard, #62b6f0)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke" />{/each}
+                    </svg>
+                    <small class="bwtop" style="top: { (bw.topY / 96) * 100 }%">{ bw.top - 5 } { windLabel(speedUnit(S.wind)) }</small>
+                    {#if pick}
+                        <i class="bwcur" style="left: { bw.x(pick.t) / 3 }%"></i>
+                        <i class="bwdot" style="left: { bw.x(pick.t) / 3 }%; top: { (bw.y(pick.tws) / 96) * 100 }%"></i>
+                    {/if}
+                </span>
+                <span class="bwx">{#each bw.ticks as k}<small style="left: { k.at }%">{ hhmm(k.t, here.lon) }</small>{/each}<small class="nw">{ W.dashNow }</small></span>
             {/if}
             <span class="rows">
-                {#if gustHour !== null}<span><span>{ W.dashGustHour }</span><b>{ Math.round(toWind(gustHour, speedUnit(S.wind))) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
                 {#if board.on?.stw !== null && board.on?.stw !== undefined}<span><span>{ W.dashStw }</span><b>{ fmtSpeed(board.on.stw, S.wind) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
                 {#if board.sog !== null}<span><span>{ W.dashSog }</span><b>{ fmtSpeed(board.sog, S.wind) } { windLabel(speedUnit(S.wind)) }</b></span>{/if}
                 {#if board.on?.hdg !== null && board.on?.hdg !== undefined}<span><span>{ W.dashHeading }</span><b>{ dirName(board.on.hdg) } { Math.round(board.on.hdg) }°</b></span>{/if}
                 {#if board.on?.sea !== null && board.on?.sea !== undefined}<span><span>{ W.dashSea }</span><b>{ fmtTemp(board.on.sea, S.temp) }</b></span>{/if}
-                <span><span>{ W.dashLastReading }</span><b>{ hhmm(board.t, here.lon) }</b></span>
             </span>
         </div>
     {:else if board}
         <button class="obc" on:click={ () => toggle('board') }>
-            <span class="tl1"><Station />{ W.dashLive }<Chev /></span>
+            <span class="tl1"><Station /><i class="pulse"></i><b class="livew">{ W.dashLive }</b><Chev /></span>
             <span class="three">
                 <span><small>{ W.dashWindFrom }</small><b>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow sm" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span>{ dirName(board.on.twd) }{:else}–{/if}</b></span>
                 <span><small>{ W.dashSea }</small><b>{ board.on?.sea !== null && board.on?.sea !== undefined ? fmtTemp(board.on.sea, S.temp) : '–' }</b></span>
@@ -473,22 +483,74 @@
         const n = ds.reduce((a, d) => a + Math.cos((d * Math.PI) / 180), 0);
         return ((Math.atan2(e, n) * 180) / Math.PI + 360) % 360;
     }
-    // the last 24 hours of wind on the boat: a blue line (half-hour averages) over a soft band up to the gusts
-    $: spark = board && open === 'board' ? (() => {
-        const from = now - 24 * 3600e3;
-        const pts = points.filter(p => p.t >= from && p.on && p.on.tws !== null);
+    // the boat's wind, opened (owner's pick A, 14 Dec): the last 24 hours, every half hour the average of the hour around
+    // it (a single puff never spikes it) and that hour's strongest gust; broken where the boat sent nothing for 90 minutes
+    type BwRow = { t: number; tws: number; gust: number; twd: number | null };
+    let pick: BwRow | null = null;
+    let bwEl: HTMLElement | undefined;
+    $: if (open !== 'board') {pick = null;}
+    $: bw = board && open === 'board' ? (() => {
+        const to = board.t;
+        const from = to - 24 * 3600e3;
+        const pts = points.filter(p => p.t > from - 1800e3 && p.t <= to && p.on && p.on.tws !== null);
         if (pts.length < 3) {return null;}
+        const rows: BwRow[] = [];
+        const stamps: number[] = [];
+        // on whole and half hours of the boat's own (sun) time, so a picked time reads 16:00 or 16:30
+        const off = sunTime(to, board.lon) - to;
+        for (let t = Math.ceil((from + off) / 1800e3) * 1800e3 - off; t < to - 5 * 60e3; t += 1800e3) {stamps.push(t);}
+        stamps.push(to);
+        for (const t of stamps) {
+            const near = pts.filter(p => Math.abs(p.t - t) <= 1800e3);
+            if (!near.length) {continue;}
+            const tws = near.reduce((a, p) => a + (p.on?.tws ?? 0), 0) / near.length;
+            const gust = Math.max(tws, ...near.map(p => p.on?.gust ?? p.on?.tws ?? 0));
+            const dirs = near.map(p => p.on?.twd ?? null).filter((v): v is number => v !== null);
+            rows.push({ t, tws, gust, twd: dirs.length ? circMean(dirs) : null });
+        }
+        if (rows.length < 2) {return null;}
         const u = (v: number) => toWind(v, speedUnit(S.wind));
-        const max = Math.max(...pts.map(p => u(p.on?.gust ?? p.on?.tws ?? 0)), 1);
-        const top = Math.ceil(max / 5) * 5;
-        const x = (t: number) => ((t - from) / (now - from)) * 300;
-        const yv = (v: number) => 66 - (v / top) * 60;
-        let line = '';
-        pts.forEach((p, i) => { line += `${i && p.t - pts[i - 1].t <= 2 * 3600e3 ? ' L' : 'M'}${x(p.t).toFixed(1)} ${yv(u(p.on?.tws ?? 0)).toFixed(1)}`; });
-        const gs = pts.filter(p => p.on?.gust !== null);
-        const gust = gs.length > 2 ? `M${x(gs[0].t).toFixed(1)} 66 ${gs.map(p => `L${x(p.t).toFixed(1)} ${yv(u(p.on?.gust ?? 0)).toFixed(1)}`).join(' ')} L${x(gs[gs.length - 1].t).toFixed(1)} 66 Z` : '';
-        return { line, gust, from: pts[0].t, max: top };
+        const top = Math.max(10, Math.ceil(Math.max(...rows.map(r => u(r.gust))) / 5) * 5 + 5);
+        const x = (t: number) => ((t - from) / (to - from)) * 300;
+        const y = (v: number) => 92 - (u(v) / top) * 86;
+        // pieces without a gap of over 90 minutes
+        const parts: BwRow[][] = [];
+        rows.forEach((r, i) => { if (!i || r.t - rows[i - 1].t > 90 * 60e3) {parts.push([]);} parts[parts.length - 1].push(r); });
+        const ok = parts.filter(p => p.length > 1);
+        const lines = ok.map(p => smooth(p.map(r => [x(r.t), y(r.tws)])));
+        const gusts = ok.map(p => smooth(p.map(r => [x(r.t), y(r.gust)])));
+        const areas = ok.map((p, i) => `${lines[i]} L${x(p[p.length - 1].t).toFixed(1)} 96 L${x(p[0].t).toFixed(1)} 96 Z`);
+        const step = top > 30 ? 10 : 5;
+        const grid: number[] = [];
+        for (let v = step; v < top; v += step) {grid.push(92 - (v / top) * 86);}
+        // time labels every 6 hours of the boat's time (00, 06, 12, 18), none too close to "now"
+        const ticks: { t: number; at: number }[] = [];
+        for (let t = Math.ceil((from + off) / (6 * 3600e3)) * 6 * 3600e3 - off; t < to - 2.5 * 3600e3; t += 6 * 3600e3) {ticks.push({ t, at: ((t - from) / (to - from)) * 100 });}
+        return { rows, from, to, top, x, y, lines, gusts, areas, grid, ticks, topY: 92 - ((top - 5) / top) * 86 };
     })() : null;
+    $: shownWind = pick ? pick.tws : board?.on?.tws ?? null;
+    $: shownDir = pick ? pick.twd : board?.on?.twd ?? null;
+    $: shownGust = pick ? pick.gust : gustHour;
+    function bwAt(e: PointerEvent): void {
+        if (!bw || !bwEl) {return;}
+        const r = bwEl.getBoundingClientRect();
+        const t = bw.from + Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (bw.to - bw.from);
+        pick = bw.rows.reduce((b, r2) => (Math.abs(r2.t - t) < Math.abs(b.t - t) ? r2 : b), bw.rows[0]);
+    }
+    function bwDown(e: PointerEvent): void { bwEl?.setPointerCapture?.(e.pointerId); bwAt(e); }
+    function bwMove(e: PointerEvent): void { if (e.pointerType === 'mouse' || e.buttons) {bwAt(e);} }
+    /** a soft curve through the points (Catmull-Rom as Béziers) */
+    function smooth(p: [number, number][]): string {
+        let d = `M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+        for (let i = 0; i < p.length - 1; i++) {
+            const a = p[i - 1] ?? p[i];
+            const b = p[i];
+            const c = p[i + 1];
+            const e = p[i + 2] ?? c;
+            d += ` C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (e[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (e[1] - b[1]) / 6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`;
+        }
+        return d;
+    }
 
     /* ---------- little helpers ---------- */
     function arc(f: number): string {
@@ -583,11 +645,26 @@
     .avgtag.ob { border-color: var(--rt-onBoardButton, #2b8fd6); background: var(--rt-onBoardButton, #2b8fd6); color: #fff; }
     .avgtag.ob :global(.rt-station) { color: #fff; }
     .avgtag.ob i { border-top-color: var(--rt-onBoardLight, #62b6f0); }
-    .sparkw { position: relative; display: block; }
-    .sparkmax { position: absolute; left: 8px; top: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
-    .spark { width: 100%; height: 70px; display: block; background: rgba(0, 0, 0, .18); border-radius: 8px; }
-    .sparkx { display: flex; justify-content: space-between; margin-top: -4px; }
-    .sparkx small { font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
+    /* the boat's wind, opened (owner's pick A, 14 Dec) */
+    .when { display: flex; flex-direction: column; align-items: flex-end; text-align: right; line-height: 1.3; padding-bottom: 4px; }
+    .when strong { font-size: 13px; font-weight: 500; }
+    .when small { font-size: 11.5px; color: var(--rt-uSub, #b0b0b0); }
+    .gl { display: block; font-size: 12.5px; color: var(--rt-uSub, #b0b0b0); margin: 4px 0 8px; }
+    .gl b { color: var(--rt-uText, #f8f8f8); font-weight: 500; }
+    .bwc { position: relative; display: block; height: 96px; touch-action: pan-y; cursor: ew-resize; user-select: none; }
+    .bwc svg { width: 100%; height: 100%; display: block; }
+    .bwtop { position: absolute; left: 4px; transform: translateY(-110%); font-size: 10px; color: var(--rt-uSub, #b0b0b0); pointer-events: none; }
+    .bwcur { position: absolute; top: 0; bottom: 0; width: 1px; margin-left: -0.5px; background: rgba(229, 229, 229, .6); pointer-events: none; }
+    .bwdot { position: absolute; width: 8px; height: 8px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--rt-onBoard, #62b6f0); border: 2px solid var(--rt-uCard, #3c3c3c); pointer-events: none; }
+    .bwx { position: relative; display: block; height: 15px; margin-top: 3px; }
+    .bwx small { position: absolute; top: 0; transform: translateX(-50%); font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); white-space: nowrap; }
+    .bwx small.nw { left: auto; right: 0; transform: none; }
+    /* "Live" in green with a soft pulse (owner, 14 Dec: so it looks alive) */
+    .livew { color: var(--rt-liveBg, #50b450); font-weight: 600; }
+    .pulse { position: relative; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rt-liveBg, #50b450); margin: 0 2px 0 3px; flex: none; }
+    .pulse::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: rgba(80, 180, 80, .45); animation: rt-pulse 2s ease-out infinite; }
+    @keyframes rt-pulse { from { transform: scale(1); opacity: 1; } to { transform: scale(3); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pulse::after { animation: none; } }
     .tv { display: flex; align-items: baseline; gap: 4px; }
     .tv b { font-size: 28px; font-weight: 300; letter-spacing: -0.02em; line-height: 1.15; }
     .tv small { font-size: 12px; color: var(--rt-uSub, #b0b0b0); }

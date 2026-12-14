@@ -5,7 +5,7 @@
 //   node scripts/build-test.mjs --serve  → served to Windy's developer mode, reading data/test/ from GitHub
 // Windy's build reads src/pluginConfig.ts from disk, so the test settings are written there for the build and the
 // file is put back afterwards, whatever happens.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 
 const FILE = 'src/pluginConfig.ts';
@@ -24,6 +24,9 @@ const restore = () => writeFileSync(FILE, original);
 process.on('SIGINT', () => { restore(); process.exit(130); });
 process.on('SIGTERM', () => { restore(); process.exit(143); });
 writeFileSync(FILE, test);
+// a clean dist/ like npm run build (package-plugin.mjs packs dist/package.json too; 14 Dec: the first publish of the
+// test plugin stopped at "Missing dist/package.json")
+if (!serve) { rmSync('dist', { recursive: true, force: true }); mkdirSync('dist'); }
 let code = 1;
 try {
     const r = spawnSync('npx', ['rollup', '-c', ...(serve ? ['-w'] : [])], {
@@ -31,6 +34,7 @@ try {
         env: { ...process.env, RT_EDITION: 'test', ...(serve ? { REAL_DATA: '1' } : { SERVE: 'false' }) },
     });
     code = r.status ?? 1;
+    if (code === 0 && !serve) {copyFileSync('package.json', 'dist/package.json');}
 } finally {
     restore();
 }

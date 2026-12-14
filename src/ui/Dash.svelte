@@ -67,7 +67,7 @@
                 <button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button>
             </span>
             <span class="big">
-                <span class="bv"><b>{ head.value }</b><small>{ condUnit(open) }</small>{#if head.dir !== null}<span class="arrow hd" class:model={ head.kind !== 'board' } style="transform: rotate({ head.dir + 180 }deg)" aria-hidden="true">↑</span>{/if}<span class="avgtag" class:ob={ head.kind === 'board' }><i style={ head.color ? `border-top: 2px dashed ${head.color}` : '' }></i>{ head.tag }</span></span>
+                <span class="bv"><b>{ head.value }</b><small>{ condUnit(open) }</small>{#if head.dir !== null}<span class="arrow hd" class:model={ head.kind !== 'board' } style="transform: rotate({ head.dir + 180 }deg)" aria-hidden="true">↑</span>{/if}<span class="avgtag" class:ob={ head.kind === 'board' }>{#if head.kind === 'board'}<Station />{:else}<i style={ head.color ? `border-top: 2px dashed ${head.color}` : '' }></i>{/if}{ head.tag }</span></span>
                 <span class="bt"><b class:past={ cur !== null }>{ head.when }</b>{#if spread && head.kind !== 'board'}<small>{ fill(W.dashWithin, { v: spread }) }</small>{/if}</span>
             </span>
             <!-- which model (owner, 11 Dec: picked here, no chips under the chart) and how many days -->
@@ -109,16 +109,16 @@
                 <button class="tile" on:click={ () => toggle(c) }>
                     <span class="tl1">{ condLabel(c) }<Chev /></span>
                     <span class="tv"><b>{ condNow(c) }</b><small>{ condUnit(c) }</small></span>
-                    {#if board}<small class="src" class:ob={ measuredNow(c) !== null }>{#if measuredNow(c) !== null}<i></i>{ W.dashOnBoard }{:else}{ W.dashForecast }{/if}</small>{/if}
+                    {#if board}<small class="src" class:ob={ measuredNow(c) !== null }>{#if measuredNow(c) !== null}<Station />{ W.dashOnBoard }{:else}{ W.dashForecast }{/if}</small>{/if}
                 </button>
             {/each}
         </div>
     {/if}
 
-    <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec), Windy red -->
+    <!-- on the boat: what its own instruments measured (the test plugin's data; owner, 8 Dec), the on-board blue -->
     {#if board && open === 'board'}
         <div class="more">
-            <span class="ch"><small class="obh"><i class="live"></i>{ W.dashLive } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
+            <span class="ch"><small class="obh"><Station />{ W.dashLive } · { boardAgo }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
             <span class="big">
                 <span class="bv"><b>{ board.on?.tws !== null && board.on?.tws !== undefined ? Math.round(toWind(board.on.tws, speedUnit(S.wind))) : '–' }</b><small>{ windLabel(speedUnit(S.wind)) }</small>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span><small>{ dirName(board.on.twd) }</small>{/if}</span>
             </span>
@@ -126,8 +126,8 @@
                 <small class="lbl">{ W.dashBoatWind }</small>
                 <span class="sparkw"><small class="sparkmax">{ spark.max } { windLabel(speedUnit(S.wind)) }</small>
                 <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" role="img" aria-label={ W.dashBoatWind }>
-                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(157, 3, 0, 0.28))" />{/if}
-                    <path d={ spark.line } stroke="var(--rt-onBoard, #9d0300)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
+                    {#if spark.gust}<path d={ spark.gust } fill="var(--rt-onBoardSoft, rgba(133, 183, 235, 0.18))" />{/if}
+                    <path d={ spark.line } stroke="var(--rt-onBoard, #85b7eb)" stroke-width="2" fill="none" vector-effect="non-scaling-stroke" stroke-linejoin="round" />
                 </svg></span>
                 <span class="sparkx"><small>{ hhmm(spark.from, here.lon) }</small><small>{ W.dashNow }</small></span>
             {/if}
@@ -142,7 +142,7 @@
         </div>
     {:else if board}
         <button class="obc" on:click={ () => toggle('board') }>
-            <span class="tl1"><i class="live"></i>{ W.dashLive }<Chev /></span>
+            <span class="tl1"><Station />{ W.dashLive }<Chev /></span>
             <span class="three">
                 <span><small>{ W.dashWindFrom }</small><b>{#if board.on?.twd !== null && board.on?.twd !== undefined}<span class="arrow sm" style="transform: rotate({ board.on.twd + 180 }deg)" aria-hidden="true">↑</span>{ dirName(board.on.twd) }{:else}–{/if}</b></span>
                 <span><small>{ W.dashSea }</small><b>{ board.on?.sea !== null && board.on?.sea !== undefined ? fmtTemp(board.on.sea, S.temp) : '–' }</b></span>
@@ -250,6 +250,7 @@
     import { dirName, fmtPosition } from '../lib/geo';
     import { fmtDist, distLabel, fmtSpeed, fmtTemp, windLabel, speedUnit, toWind } from '../lib/units';
     import ModelChart, { MODEL_COLORS } from './ModelChart.svelte';
+    import Station from './Station.svelte';
     import { CHART_TONE, windColor } from '../lib/theme';
     import Chev from './Chev.svelte';
     import type { RaceInfo, TrackPoint, Hour, Settings } from '../lib/types';
@@ -472,7 +473,7 @@
         const n = ds.reduce((a, d) => a + Math.cos((d * Math.PI) / 180), 0);
         return ((Math.atan2(e, n) * 180) / Math.PI + 360) % 360;
     }
-    // the last 24 hours of wind on the boat: a red line (half-hour averages) over a soft band up to the gusts
+    // the last 24 hours of wind on the boat: a blue line (half-hour averages) over a soft band up to the gusts
     $: spark = board && open === 'board' ? (() => {
         const from = now - 24 * 3600e3;
         const pts = points.filter(p => p.t >= from && p.on && p.on.tws !== null);
@@ -570,19 +571,17 @@
     .tile + .tile { border-left: 1px solid var(--rt-uLine, #4d4d4d); }
     .tl1 { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--rt-uSub, #b0b0b0); }
     .src { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
-    .src.ob { color: var(--rt-onBoardLight, #ff7a6e); }
-    .src i, .live { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--rt-onBoardLight, #ff7a6e); flex: none; }
-    .live { box-shadow: 0 0 0 3px var(--rt-onBoardSoft, rgba(157, 3, 0, 0.28)); margin-right: 3px; }
+    .src.ob { color: var(--rt-onBoardLight, #85b7eb); }
     .obc { border-top: 1px solid var(--rt-uLine, #4d4d4d); padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; }
     .obc .tl1 small { font-size: 12px; }
     .obc .three b { font-size: 18px; display: inline-flex; align-items: baseline; gap: 4px; white-space: nowrap; }
     .obh { display: inline-flex; align-items: center; gap: 4px; }
-    .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #ff7a6e); margin-left: 8px; }
+    .arrow { display: inline-block; align-self: center; font-size: 22px; line-height: 1; color: var(--rt-onBoardLight, #85b7eb); margin-left: 8px; }
     .arrow.hd { font-size: 26px; margin: 0 2px 0 4px; }
     .arrow.model { color: var(--rt-uText, #f8f8f8); }
     .arrow.sm { font-size: 15px; margin: 0 2px 0 0; }
-    .avgtag.ob { border-color: var(--rt-onBoardLight, #ff7a6e); color: var(--rt-onBoardLight, #ff7a6e); }
-    .avgtag.ob i { border-top-color: var(--rt-onBoardLight, #ff7a6e); }
+    .avgtag.ob { border-color: var(--rt-onBoardLight, #85b7eb); color: var(--rt-onBoardLight, #85b7eb); }
+    .avgtag.ob i { border-top-color: var(--rt-onBoardLight, #85b7eb); }
     .sparkw { position: relative; display: block; }
     .sparkmax { position: absolute; left: 8px; top: 5px; font-size: 10.5px; color: var(--rt-uSub, #b0b0b0); }
     .spark { width: 100%; height: 70px; display: block; background: rgba(0, 0, 0, .18); border-radius: 8px; }

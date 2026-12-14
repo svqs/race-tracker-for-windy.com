@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Race Tracker · on-board colour and the boat's live wind</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+    :root { --ob: #5dcaa5; --obSoft: rgba(93, 202, 165, .16); --bg: #2e2e2e; --card: #3c3c3c; --line: #4d4d4d; --text: #f8f8f8; --sub: #b0b0b0; }
+    body[data-c="blue"] { --ob: #85b7eb; --obSoft: rgba(133, 183, 235, .16); }
+    body[data-c="green"] { --ob: #5dcaa5; --obSoft: rgba(93, 202, 165, .16); }
+    body[data-c="orange"] { --ob: #f0a35e; --obSoft: rgba(240, 163, 94, .16); }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 Inter, -apple-system, 'Segoe UI', Roboto, sans-serif; padding: 24px; }
+    h1 { font-size: 18px; font-weight: 600; margin: 0 0 4px; }
+    h2 { font-size: 13px; font-weight: 500; color: var(--sub); margin: 28px 0 10px; text-transform: none; }
+    .pick { display: inline-flex; gap: 6px; margin: 10px 0 0; }
+    .pick button { border: 1px solid var(--line); background: var(--card); color: var(--text); border-radius: 16px; padding: 5px 14px; font: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+    .pick button i { width: 10px; height: 10px; border-radius: 50%; }
+    .pick button.on { border-color: #d49500; background: #d49500; }
+    .row { display: flex; gap: 22px; flex-wrap: wrap; align-items: flex-start; }
+    .card { width: 350px; background: var(--card); border-radius: 14px; overflow: hidden; }
+    .tag { font-size: 12px; font-weight: 600; letter-spacing: .02em; color: #d49500; margin: 0 0 8px; }
+    .note { font-size: 12px; color: var(--sub); margin: 8px 2px 0; max-width: 350px; }
+
+    /* the station icon */
+    .st { width: 14px; height: 14px; color: var(--ob); flex: none; vertical-align: -2px; }
+    .st.big { width: 16px; height: 16px; }
+
+    /* tiles */
+    .tiles { display: grid; grid-template-columns: 1fr 1fr 1fr; border-bottom: 1px solid var(--line); }
+    .tiles > span { padding: 12px 14px; border-right: 1px solid var(--line); }
+    .tiles > span:last-child { border-right: 0; }
+    .tiles small { display: block; color: var(--sub); font-size: 12.5px; }
+    .tiles b { font-size: 26px; font-weight: 400; } .tiles b em { font-style: normal; font-size: 12px; color: var(--sub); margin-left: 3px; }
+    .tiles .src { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--ob); margin-top: 2px; }
+    .tiles .src.fc { color: var(--sub); }
+
+    /* forecast chart snippet */
+    .fcc { padding: 12px 14px 14px; background: #2b2c30; }
+    .fcc .hd { display: flex; align-items: baseline; gap: 8px; }
+    .fcc .hd b { font-size: 34px; font-weight: 300; line-height: 1; }
+    .fcc .hd em { font-style: normal; color: var(--sub); font-size: 12px; }
+    .fcc .pill { margin-left: auto; align-self: center; display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--ob); color: var(--ob); border-radius: 12px; padding: 2px 9px; font-size: 12px; }
+    #fcsvg { display: block; width: 100%; height: 110px; margin-top: 8px; }
+
+    /* the live panel */
+    .live { padding: 14px; }
+    .lh { display: flex; align-items: center; gap: 7px; color: var(--sub); font-size: 13px; }
+    .lh .dot { width: 6px; height: 6px; border-radius: 50%; background: #50b450; margin-left: auto; }
+    .lh .ago { color: #7fd07f; font-size: 12px; }
+    .now { display: flex; align-items: baseline; gap: 6px; margin: 10px 0 2px; min-height: 52px; }
+    .now b { font-size: 46px; font-weight: 300; line-height: 1; }
+    .now em { font-style: normal; color: var(--sub); font-size: 13px; }
+    .now .ar { display: inline-block; font-size: 20px; color: var(--ob); margin-left: 4px; }
+    .now .when { margin-left: auto; align-self: center; text-align: right; font-size: 12px; color: var(--sub); line-height: 1.3; }
+    .now .when strong { display: block; color: var(--text); font-weight: 500; font-size: 13px; }
+    .gl { font-size: 12.5px; color: var(--sub); margin-bottom: 8px; }
+    .gl span { color: var(--text); }
+    .ch { position: relative; touch-action: none; cursor: ew-resize; user-select: none; }
+    .ch svg { display: block; width: 100%; height: 96px; }
+    .ax { display: flex; justify-content: space-between; font-size: 11px; color: var(--sub); margin-top: 3px; }
+    .arw { display: flex; justify-content: space-between; margin-top: 6px; padding: 0 2px; }
+    .arw span { width: 14px; text-align: center; color: var(--sub); font-size: 12px; display: inline-block; }
+    .rows { margin-top: 12px; border-top: 1px solid var(--line); }
+    .rows > span { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .rows > span:last-child { border-bottom: 0; }
+    .rows > span > span { color: var(--sub); }
+    .rows b { font-weight: 500; }
+
+    /* B: hour bars + stepping */
+    .steps { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+    .steps button { width: 32px; height: 28px; border-radius: 8px; border: 0; background: #4a4a4a; color: var(--text); font: inherit; font-size: 16px; cursor: pointer; }
+    .steps button:disabled { opacity: .35; cursor: default; }
+    .steps .lbl { flex: 1; text-align: center; font-size: 12.5px; color: var(--sub); }
+    .steps .lbl.nowl { color: var(--ob); }
+</style>
+</head>
+<body data-c="green">
+
+<h1>The boat's own readings</h1>
+<div class="pick" id="pick">
+    <button data-c="blue"><i style="background:#85b7eb"></i>Blue</button>
+    <button data-c="green" class="on"><i style="background:#5dcaa5"></i>Green</button>
+    <button data-c="orange"><i style="background:#f0a35e"></i>Orange</button>
+</div>
+
+<h2>Where the colour shows</h2>
+<div class="row">
+    <div class="card">
+        <div class="tiles">
+            <span><small>Wind</small><b>10<em>kt</em></b><span class="src"><svg class="st"><use href="#station"/></svg>on board</span></span>
+            <span><small>Gusts</small><b>14<em>kt</em></b><span class="src"><svg class="st"><use href="#station"/></svg>on board</span></span>
+            <span><small>Waves</small><b>1.0<em>m</em></b><span class="src fc">forecast</span></span>
+        </div>
+        <div class="fcc">
+            <div class="hd"><b>12</b><em>kt</em><span class="pill"><svg class="st"><use href="#station"/></svg>On board</span></div>
+            <svg id="fcsvg" viewBox="0 0 320 110" preserveAspectRatio="none"></svg>
+        </div>
+    </div>
+</div>
+<p class="note">The weather-station icon replaces the dot wherever a number comes from the boat. In the forecast chart the boat's line is smoothed the same way as below.</p>
+
+<h2>The boat's wind, opened: two ways to go through it</h2>
+<div class="row">
+    <div>
+        <p class="tag">A · DRAG ALONG THE LINE</p>
+        <div class="card"><div class="live" id="A"></div></div>
+        <p class="note">The wind averaged over an hour (so a single puff doesn't spike it), a soft fill, gusts as a thin dotted line. Drag (or hover) anywhere on the chart: the big number, arrow and time follow your finger. Let go and it goes back to now.</p>
+    </div>
+    <div>
+        <p class="tag">B · STEP HOUR BY HOUR</p>
+        <div class="card"><div class="live" id="B"></div></div>
+        <p class="note">One bar per hour with the strongest gust as a tick on top and the wind direction under it. Tap a bar or use the arrows to go back and forward an hour at a time.</p>
+    </div>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+    <symbol id="station" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M8 4.5V15M5.5 15h5" />
+        <path d="M3 4.5h10" />
+        <path d="M1.6 4.5a1.4 1.4 0 0 0 2.8 0" />
+        <path d="M11.6 4.5a1.4 1.4 0 0 0 2.8 0" />
+        <path d="M8 4.5V1.5l3 1.2-3 1" />
+    </symbol>
+</svg>
+
+<script>
+// made-up but realistic readings: every 5 minutes for 24 hours
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+const NOW = Date.UTC(2026, 11, 11, 13, 10);
+const raw = [];
+for (let i = 288; i >= 0; i--) {
+    const t = NOW - i * 300e3, h = (288 - i) / 12;
+    const base = 12 + 3.2 * Math.sin(h / 3.6) + 1.6 * Math.sin(h / 1.3 + 1);
+    const tws = Math.max(3, base + (rnd() - .5) * 6);
+    raw.push({ t, tws, gust: tws + 2 + rnd() * 5, twd: (68 + 14 * Math.sin(h / 5) + (rnd() - .5) * 30 + 360) % 360 });
+}
+const circ = ds => { const e = ds.reduce((a, d) => a + Math.sin(d * Math.PI / 180), 0), n = ds.reduce((a, d) => a + Math.cos(d * Math.PI / 180), 0); return (Math.atan2(e, n) * 180 / Math.PI + 360) % 360; };
+const bucket = ms => { const out = []; const from = Math.floor((NOW - 24 * 3600e3) / ms) * ms; for (let t = from; t < NOW; t += ms) { const ps = raw.filter(p => p.t >= t && p.t < t + ms); if (!ps.length) continue; out.push({ t: t + ms / 2, tws: ps.reduce((a, p) => a + p.tws, 0) / ps.length, gust: Math.max(...ps.map(p => p.gust)), twd: circ(ps.map(p => p.twd)) }); } return out; };
+const hours = bucket(3600e3);
+const half = (() => { const out = []; for (let t = Math.ceil((NOW - 24 * 3600e3) / 1800e3) * 1800e3; t <= NOW - 1800e3; t += 1800e3) { const ps = raw.filter(p => p.t > t - 3600e3 && p.t <= t + 3600e3); out.push({ t, tws: ps.reduce((a, p) => a + p.tws, 0) / ps.length, gust: Math.max(...raw.filter(p => p.t > t - 1800e3 && p.t <= t + 1800e3).map(p => p.gust)), twd: circ(ps.map(p => p.twd)) }); } return out; })();
+const last = raw[raw.length - 1];
+const DIRS = ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'];
+const dn = d => DIRS[Math.round(d / 22.5) % 16];
+const hm = t => new Date(t).toISOString().slice(11, 16);
+const arrow = d => `<span class="ar" style="transform:rotate(${d + 180}deg)">↑</span>`;
+const smooth = pts => { if (pts.length < 2) return ''; let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`; for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2; d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)} ${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)} ${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`; } return d; };
+
+// forecast chart snippet: smoothed measured line + three dashed models
+(() => {
+    const W = 320, H = 110, from = NOW - 14 * 3600e3, to = NOW + 30 * 3600e3, x = t => (t - from) / (to - from) * W, y = v => H - 8 - v / 26 * (H - 16);
+    const pts = half.filter(p => p.t >= from).map(p => [x(p.t), y(p.tws)]);
+    const nx = x(NOW);
+    const model = (k, ph) => { const a = []; for (let t = from; t <= to; t += 3 * 3600e3) a.push([x(t), y(13 + 4 * Math.sin((t - from) / 3600e3 / 7 + ph) + k)]); return smooth(a); };
+    document.getElementById('fcsvg').innerHTML =
+        `<line x1="${nx}" x2="${nx}" y1="0" y2="${H}" stroke="#8f9196" stroke-dasharray="2 3"/>` +
+        ['#5b7fd6', '#b569c9', '#4fae5a'].map((c, i) => `<path d="${model(i * 1.6 - 1, i * .4)}" stroke="${c}" stroke-width="1.6" stroke-dasharray="4 3" fill="none"/>`).join('') +
+        `<path d="${smooth(pts)} L${pts[pts.length - 1][0]} ${H} L${pts[0][0]} ${H} Z" fill="var(--obSoft)"/>` +
+        `<path d="${smooth(pts)}" stroke="var(--ob)" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+        `<circle cx="${pts[pts.length - 1][0]}" cy="${pts[pts.length - 1][1]}" r="3.5" fill="var(--ob)"/>`;
+})();
+
+const rows = () => `<span class="rows">
+    <span><span>Strongest gust, last hour</span><b>${Math.round(Math.max(...raw.slice(-12).map(p => p.gust)))} kt</b></span>
+    <span><span>Boat speed</span><b>11.6 kt</b></span>
+    <span><span>Sea</span><b>22 °C</b></span>
+</span>`;
+const head = `<div class="lh"><svg class="st big"><use href="#station"/></svg>On the boat<span class="dot"></span><span class="ago">live · 8 min ago</span></div>`;
+
+// A: drag along a smoothed line
+(() => {
+    const el = document.getElementById('A');
+    const W = 320, H = 96, from = NOW - 24 * 3600e3, x = t => (t - from) / (NOW - from) * W;
+    const top = Math.ceil(Math.max(...half.map(p => p.gust)) / 5) * 5, y = v => H - 4 - v / top * (H - 10);
+    const wl = half.map(p => [x(p.t), y(p.tws)]), gl = half.map(p => [x(p.t), y(p.gust)]);
+    el.innerHTML = head + `<div class="now" id="An"></div><div class="gl" id="Ag"></div>
+        <div class="ch" id="Ac"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">
+            ${[5, 10, 15, 20, 25].filter(v => v < top).map(v => `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#4a4a4a" stroke-width="1"/>`).join('')}
+            <path d="${smooth(wl)} L${W} ${H} L0 ${H} Z" fill="var(--obSoft)"/>
+            <path d="${smooth(gl)}" stroke="var(--ob)" stroke-opacity=".55" stroke-width="1.2" stroke-dasharray="1.5 3" fill="none" stroke-linecap="round"/>
+            <path d="${smooth(wl)}" stroke="var(--ob)" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+            <line id="Al" x1="0" x2="0" y1="0" y2="${H}" stroke="#e5e5e5" stroke-width="1" opacity="0"/>
+            <circle id="Ad" r="4" fill="var(--ob)" stroke="#3c3c3c" stroke-width="2" opacity="0"/>
+            <text x="4" y="${y(top - 5) - 3}" font-size="9" fill="#9a9a9a">${top - 5} kt</text>
+        </svg></div>
+        <div class="ax"><span>${hm(from)}</span><span>${hm(from + 6 * 3600e3)}</span><span>${hm(from + 12 * 3600e3)}</span><span>${hm(from + 18 * 3600e3)}</span><span>now</span></div>` + rows();
+    const show = p => {
+        const live = !p; p = p || { t: last.t, tws: last.tws, gust: Math.max(...raw.slice(-12).map(q => q.gust)), twd: last.twd };
+        document.getElementById('An').innerHTML = `<b>${Math.round(p.tws)}</b><em>kt</em>${arrow(p.twd)}<em>${dn(p.twd)}</em><span class="when"><strong>${live ? 'now' : hm(p.t)}</strong>${live ? 'last reading ' + hm(p.t) : 'average around then'}</span>`;
+        document.getElementById('Ag').innerHTML = `Gusts up to <span>${Math.round(p.gust)} kt</span>`;
+    };
+    show(null);
+    const c = document.getElementById('Ac'), ln = document.getElementById('Al'), dot = document.getElementById('Ad');
+    const at = e => { const r = c.getBoundingClientRect(); const fx = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)); const t = from + fx * (NOW - from); let best = half[0]; for (const p of half) if (Math.abs(p.t - t) < Math.abs(best.t - t)) best = p; return best; };
+    const move = e => { const p = at(e); const px = x(p.t); ln.setAttribute('x1', px); ln.setAttribute('x2', px); ln.setAttribute('opacity', .6); dot.setAttribute('cx', px); dot.setAttribute('cy', y(p.tws)); dot.setAttribute('opacity', 1); show(p); };
+    const leave = () => { ln.setAttribute('opacity', 0); dot.setAttribute('opacity', 0); show(null); };
+    c.addEventListener('pointermove', move); c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); move(e); });
+    c.addEventListener('pointerleave', leave); c.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+    window.__A = { move: fx => { const r = c.getBoundingClientRect(); move({ clientX: r.left + fx * r.width }); } };
+})();
+
+// B: one bar per hour, step through
+(() => {
+    const el = document.getElementById('B');
+    const n = hours.length, W = 320, H = 96, bw = W / n, top = Math.ceil(Math.max(...hours.map(p => p.gust)) / 5) * 5, y = v => H - v / top * (H - 6);
+    let sel = n - 1;
+    el.innerHTML = head + `<div class="now" id="Bn"></div><div class="gl" id="Bg"></div>
+        <div class="ch" id="Bc" style="cursor:pointer"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" id="Bs"></svg></div>
+        <div class="arw">${hours.filter((_, i) => i % 3 === 2).map(p => `<span style="transform:rotate(${p.twd + 180}deg)">↑</span>`).join('')}</div>
+        <div class="steps"><button id="Bp" aria-label="An hour back">‹</button><span class="lbl" id="Bl"></span><button id="Bx" aria-label="An hour on">›</button></div>` + rows();
+    const draw = () => {
+        document.getElementById('Bs').innerHTML = hours.map((p, i) => {
+            const on = i === sel, xx = i * bw + 1.5, w = bw - 3;
+            return `<rect x="${xx}" y="${y(p.tws)}" width="${w}" height="${H - y(p.tws)}" rx="2" fill="var(--ob)" opacity="${on ? 1 : .38}"/>` +
+                `<rect x="${xx}" y="${y(p.gust) - 1}" width="${w}" height="2" rx="1" fill="var(--ob)" opacity="${on ? 1 : .5}"/>`;
+        }).join('');
+        const p = hours[sel], live = sel === n - 1;
+        document.getElementById('Bn').innerHTML = `<b>${Math.round(p.tws)}</b><em>kt</em>${arrow(p.twd)}<em>${dn(p.twd)}</em><span class="when"><strong>${live ? 'last hour' : hm(p.t - 1800e3) + '–' + hm(p.t + 1800e3)}</strong>average</span>`;
+        document.getElementById('Bg').innerHTML = `Gusts up to <span>${Math.round(p.gust)} kt</span>`;
+        const l = document.getElementById('Bl'); l.textContent = live ? 'Now' : `${n - 1 - sel} h ago`; l.classList.toggle('nowl', live);
+        document.getElementById('Bp').disabled = sel === 0; document.getElementById('Bx').disabled = live;
+    };
+    draw();
+    document.getElementById('Bp').onclick = () => { sel = Math.max(0, sel - 1); draw(); };
+    document.getElementById('Bx').onclick = () => { sel = Math.min(n - 1, sel + 1); draw(); };
+    const c = document.getElementById('Bc');
+    const pick = e => { const r = c.getBoundingClientRect(); sel = Math.min(n - 1, Math.max(0, Math.floor((e.clientX - r.left) / r.width * n))); draw(); };
+    c.addEventListener('pointerdown', e => { c.setPointerCapture(e.pointerId); pick(e); });
+    c.addEventListener('pointermove', e => { if (e.buttons) pick(e); });
+    window.__B = { sel: i => { sel = i; draw(); } };
+})();
+
+document.getElementById('pick').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.body.dataset.c = b.dataset.c;
+    for (const x of document.querySelectorAll('#pick button')) x.classList.toggle('on', x === b);
+});
+</script>
+</body>
+</html>

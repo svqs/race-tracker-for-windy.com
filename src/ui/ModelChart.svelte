@@ -267,10 +267,10 @@
 
 <style>
     /* the three tones (owner, 11 Dec): colours as variables, the layout the same */
-    .mc { --bg: #f7f7f7; --side: #eeeeee; --night: #e9e8f3; --text: #555; --strong: #222; --grid: #d9d9d9; --tip: #fff; --tipText: #333; --now: #8a8a8a; --ob: #2b2c30;
+    .mc { --bg: #f7f7f7; --side: #eeeeee; --night: #e9e8f3; --text: #555; --strong: #222; --grid: #d9d9d9; --tip: #fff; --tipText: #333; --now: #8a8a8a; --ob: #3b78c4;
         display: flex; background: var(--bg); border-radius: 8px; overflow: hidden; color: var(--text); }
-    .mc.dark { --bg: #2b2c30; --side: #232427; --night: #222327; --text: #b9bbc0; --strong: #eceef2; --grid: #3c3d42; --tip: #3a3b40; --tipText: #eceef2; --now: #8f9196; --ob: var(--rt-onBoardLight, #ff7a6e); }
-    .mc.black { --bg: #17181b; --side: #111214; --night: #0e0f11; --text: #a9abb0; --strong: #f2f3f5; --grid: #2a2b2f; --tip: #2b2c30; --tipText: #f2f3f5; --now: #7d7f84; --ob: var(--rt-onBoardLight, #ff7a6e); }
+    .mc.dark { --bg: #2b2c30; --side: #232427; --night: #222327; --text: #b9bbc0; --strong: #eceef2; --grid: #3c3d42; --tip: #3a3b40; --tipText: #eceef2; --now: #8f9196; --ob: var(--rt-onBoardLight, #85b7eb); }
+    .mc.black { --bg: #17181b; --side: #111214; --night: #0e0f11; --text: #a9abb0; --strong: #f2f3f5; --grid: #2a2b2f; --tip: #2b2c30; --tipText: #f2f3f5; --now: #7d7f84; --ob: var(--rt-onBoardLight, #85b7eb); }
     .side { position: relative; width: 52px; flex: none; background: var(--side); height: 196px; }
     .lt { position: absolute; left: 7px; top: 25px; font-size: 10.5px; color: var(--text); }
     .lv { position: absolute; left: 7px; top: 96px; font-size: 10.5px; color: var(--text); line-height: 1.3; }

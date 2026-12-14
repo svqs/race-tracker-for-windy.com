@@ -395,7 +395,7 @@ with sync_playwright() as p:
     ctx, pg = open_page(b, 'scenario=sample')
     pg.wait_for_selector('.dash', timeout=8000)
     tiles = [text(pg, f'.dash .grid3 .tile >> nth={i}') for i in range(3)]
-    check('S23 dashboard: wind and gusts measured on board, waves from the forecast', 'on board' in tiles[0] and 'on board' in tiles[1] and 'forecast' in tiles[2], tiles)
+    check('S23 dashboard: wind and gusts measured on board (each with the little weather station), waves from the forecast', 'on board' in tiles[0] and 'on board' in tiles[1] and 'forecast' in tiles[2] and pg.locator('.dash .src.ob .rt-station').count() == 2, (tiles, pg.locator('.dash .src.ob .rt-station').count()))
     check('S23 dashboard: "The boat" card first (no "from to" title), then Koen\'s own card', text(pg, '.sect >> nth=0').startswith('The boat') and 'live ·' in text(pg, '.sect >> nth=0') and text(pg, '.sect >> nth=1').startswith('Koen') and pg.locator('.dash').count() == 2 and 'Tenerife to Martinique' not in text(pg, '.dash .route'), [text(pg, '.sect >> nth=0'), text(pg, '.sect >> nth=1')])
     check('S23 dashboard: "Live" with wind from, sea, boat speed', all(k in text(pg, '.dash .obc') for k in ('Live', 'Wind from', 'Sea', 'Boat speed', '°C')), text(pg, '.dash .obc'))
     pg.click('.dash .obc'); pg.wait_for_timeout(500)
@@ -405,7 +405,7 @@ with sync_playwright() as p:
     pg.click('.dash .grid3 .tile >> nth=0'); pg.wait_for_timeout(1500)
     pg.mouse.move(5, 5); pg.wait_for_timeout(200)  # the chart opens under the pointer: away from it, so it shows now
     pg.locator('.mc .scroll').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-    check('S23 wind chart: the measured line (white) is the main one, from the left edge of the chart with the models, the models dashed, no wind row until a model is picked; the header shows on board', pg.locator('.mc svg path[stroke="var(--ob)"]').count() == 1 and pg.locator('.dash .legend, .dash .chip').count() == 0 and pg.locator('.mc .arow .cell').count() == 0 and 'On board' in text(pg, '.dash .avgtag'), (text(pg, '.dash .avgtag'), pg.locator('.mc .arow .cell').count(), pg.locator('.mc svg path[stroke*="onBoard"]').count()))
+    check('S23 wind chart: the measured line (blue) is the main one, from the left edge of the chart with the models, the models dashed, no wind row until a model is picked; the header shows on board', pg.locator('.mc svg path[stroke="var(--ob)"]').count() == 1 and pg.locator('.dash .legend, .dash .chip').count() == 0 and pg.locator('.mc .arow .cell').count() == 0 and 'On board' in text(pg, '.dash .avgtag'), (text(pg, '.dash .avgtag'), pg.locator('.mc .arow .cell').count(), pg.locator('.mc svg path[stroke*="onBoard"]').count()))
     box = pg.locator('.mc .scroll').bounding_box()
     nowx = pg.locator('.mc .nowl').bounding_box()['x']
     pg.mouse.move(nowx - 25, box['y'] + 110); pg.wait_for_timeout(300)  # a little before now: measured and forecast

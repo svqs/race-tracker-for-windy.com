@@ -83,16 +83,18 @@ lists every test scenario and the checks to do by hand in real Windy.
   Galicia → Tenerife with the dashboard. publish-plugin has an `edition` choice (public / test). `npm run start:test`
   serves it to developer mode with the live test data. The public plugin and `data/race.json` are untouched.
 - **Measured on the boat** (owner, 8 Dec; dashboard, test plugin): track points can carry the boat's own readings
-  (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. In green
-  (`--rt-onBoard` #5dcaa5, the gust icon's green; owner 14 Dec: the red felt like something was wrong, the blue wasn't nice) with a little
-  weather station (`src/ui/Station.svelte`) next to every number from the boat: wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
+  (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. Quiet
+  (owner 14 Dec, after red, white, blue and green felt chaotic): the words, a little weather station
+  (`src/ui/Station.svelte`) and the arrows in the labels' grey (`--rt-onBoardText`, `--rt-onBoardIcon`); colour only where the
+  boat's wind is opened: its line in sky blue (`--rt-onBoard` #62b6f0), a filled blue "On board" button
+  (`--rt-onBoardButton`) and its row in the hover tag: wind and gust tiles show the measured value ("on board"; waves "forecast"), an "On the boat" row
   (wind from, sea, boat speed; opened: the last 24 hours of wind, strongest gust, speeds, heading, sea, last reading),
   the measured line for the last day before "now" in the wind and gusts charts, and each day's wind in Whole route.
   Only while a reading is under 90 minutes old; without readings nothing changes.
 - **Boat first, then Koen** (owner, 8 Dec; 1.2.14): with readings from the boat, Find's page is two cards: "The boat"
   (route ring without a "from to" title, wind / gusts / waves, "Live" readings) and, a little apart, the athlete's own
   ("Koen · updated 13:00": the last 7 days, today, on the kite; his own device will sync at the end of the day, for now
-  worked out from the boat's track). The wind chart: the measured line (solid green, soft fill) is the main one, the models
+  worked out from the boat's track). The wind chart: the measured line (solid sky blue, soft fill) is the main one, the models
   dashed from the day before to days ahead, a row of arrows under it (measured before now, then the first model; a
   model's chip picks that model for the row, its line and the big number), and the hover tag lists on board first,
   then each model, each with an arrow. `ModelLine.dirs`, `src/ui/ModelChart.svelte`.
@@ -105,7 +107,7 @@ lists every test scenario and the checks to do by hand in real Windy.
   readings before that are kept in track.json, not drawn). Day names stay at the left while their day is in view. No
   chips under the chart: the model is picked in the "All models" menu above it (next to the days menu); a picked model
   gets its row of Windy's coloured wind cells (every 6 hours, arrow and number); the hover tag carries each model's wind
-  and arrow. The measured line is solid green, the models dashed in colour.
+  and arrow. The measured line is solid sky blue, the models dashed in colour.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

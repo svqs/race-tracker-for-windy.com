@@ -405,7 +405,7 @@ with sync_playwright() as p:
     pg.click('.dash .grid3 .tile >> nth=0'); pg.wait_for_timeout(1500)
     pg.mouse.move(5, 5); pg.wait_for_timeout(200)  # the chart opens under the pointer: away from it, so it shows now
     pg.locator('.mc .scroll').scroll_into_view_if_needed(); pg.wait_for_timeout(200)
-    check('S23 wind chart: the measured line (green) is the main one, from the left edge of the chart with the models, the models dashed, no wind row until a model is picked; the header shows on board', pg.locator('.mc svg path[stroke="var(--ob)"]').count() == 1 and pg.locator('.dash .legend, .dash .chip').count() == 0 and pg.locator('.mc .arow .cell').count() == 0 and 'On board' in text(pg, '.dash .avgtag'), (text(pg, '.dash .avgtag'), pg.locator('.mc .arow .cell').count(), pg.locator('.mc svg path[stroke*="onBoard"]').count()))
+    check('S23 wind chart: the measured line (sky blue) is the main one, from the left edge of the chart with the models, the models dashed, no wind row until a model is picked; the header shows on board', pg.locator('.mc svg path[stroke="var(--ob)"]').count() == 1 and pg.locator('.dash .legend, .dash .chip').count() == 0 and pg.locator('.mc .arow .cell').count() == 0 and 'On board' in text(pg, '.dash .avgtag'), (text(pg, '.dash .avgtag'), pg.locator('.mc .arow .cell').count(), pg.locator('.mc svg path[stroke*="onBoard"]').count()))
     box = pg.locator('.mc .scroll').bounding_box()
     nowx = pg.locator('.mc .nowl').bounding_box()['x']
     pg.mouse.move(nowx - 25, box['y'] + 110); pg.wait_for_timeout(300)  # a little before now: measured and forecast

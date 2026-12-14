@@ -9,7 +9,7 @@ import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { trueWind } from './actisense.mjs';
+import { trueWind, steady, points as actiPoints } from './actisense.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const H = 3600e3;
@@ -651,6 +651,18 @@ await scenario('F42 ActisenseCloud without the secret ACTISENSE_TOKEN: a clear e
     assert.match(r.out, /ACTISENSE_TOKEN is missing/);
     assert.equal(raw(dir), before);
     assert.ok(!existsSync(path.join(dir, 'data/actisense.json')));
+});
+
+await scenario('F44 ActisenseCloud: an anemometer glitch (87 kt wind, 104 kt gusts in a 9 kt breeze, 11 Dec) never becomes the wind or the gust', async () => {
+    const w = v => ({ tws: v, twd: 140 });
+    assert.deepEqual(steady([w(9), w(10), w(104), w(8.5), w(87), w(9.5)]).map(x => x.tws), [9, 10, 8.5, 9.5]);
+    assert.deepEqual(steady([w(9), w(16), w(11)]).map(x => x.tws), [9, 16, 11], 'a real gust stays');
+    assert.deepEqual(steady([w(120), w(9)]).map(x => x.tws), [9], 'over 70 kt is never kept, even with few samples');
+    const t0 = Date.UTC(2026, 11, 11, 7, 30);
+    const list = [{ kind: 'pos', t: t0, lat: 33, lon: -14 }, { kind: 'cs', t: t0, sog: 4, cog: 180 }, { kind: 'hdg', t: t0, hdg: 180, magnetic: false }];
+    for (const [i, aws] of [9, 9.5, 104, 10, 8.8].entries()) list.push({ kind: 'wind', t: t0 + i * 5e3, aws, awa: 0 });
+    const [p] = actiPoints(list);
+    assert.ok(p.gust < 20 && p.tws < 20, JSON.stringify(p));
 });
 
 await scenario('F43 ActisenseCloud for the test plugin: data/test/ (its own race.json, track.json and cursor); "from": "oldest" reads everything kept, a few blocks a run', async () => {

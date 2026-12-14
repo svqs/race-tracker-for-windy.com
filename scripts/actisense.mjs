@@ -153,6 +153,19 @@ const r1 = v => (v === null || v === undefined || !isFinite(v) ? null : Math.rou
 const r0 = v => (v === null || v === undefined || !isFinite(v) ? null : Math.round(v) % 360);
 
 /**
+ * The wind samples worth keeping: the anemometer sometimes sends a burst of nonsense (11 Dec: 87 kt wind and 104 kt
+ * gusts in a 9 kt breeze), and one such sample became the slot's gust. Over 70 kt is never kept; then anything far above
+ * the slot's middle value (more than twice it plus 10 kt) is a glitch, not a gust.
+ */
+export function steady(winds) {
+    const sane = winds.filter(w => w.tws >= 0 && w.tws <= 70);
+    if (sane.length < 3) return sane;
+    const sorted = sane.map(w => w.tws).sort((a, b) => a - b);
+    const mid = sorted[Math.floor(sorted.length / 2)];
+    return sane.filter(w => w.tws <= mid * 2 + 10);
+}
+
+/**
  * Samples → track points, one per slot (5 minutes from 6 hours before the start, an hour before that), none in a slot
  * the track already has. A point is the slot's first position with the speed and course nearest it, and the slot's
  * averages: true wind (speed, direction) and its strongest sample (gust), heading, speed through water, sea temperature.
@@ -197,10 +210,11 @@ export function points(list, have = [], start = 0) {
         if (hdgs.length) p.hdg = r0(circMean(hdgs));
         const stw = mean(g.filter(s => s.kind === 'stw').map(s => s.stw));
         if (stw !== null) p.stw = r1(stw);
-        if (winds.length) {
-            p.tws = r1(mean(winds.map(w => w.tws)));
-            p.twd = r0(circMean(winds.map(w => w.twd)));
-            p.gust = r1(Math.max(...winds.map(w => w.tws)));
+        const ok = steady(winds);
+        if (ok.length) {
+            p.tws = r1(mean(ok.map(w => w.tws)));
+            p.twd = r0(circMean(ok.map(w => w.twd)));
+            p.gust = r1(Math.max(...ok.map(w => w.tws)));
         }
         const sea = mean(g.filter(s => s.kind === 'sea' && s.sea > -3 && s.sea < 40).map(s => s.sea));
         if (sea !== null) p.sea = r1(sea);

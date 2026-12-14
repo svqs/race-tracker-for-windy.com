@@ -213,12 +213,12 @@ export function readTrack(value: unknown, now = Date.now()): RaceTrack {
         const sog = num(p ? p.sog ?? p.speed : arr?.[3]);
         const cog = num(p ? p.cog ?? p.course ?? p.heading : arr?.[4]);
         const pt: TrackPoint = { t, lat, lon, sog: sog !== null && sog >= 0 && sog < 60 ? sog * KNOT : null, cog: cog !== null && cog >= 0 && cog <= 360 ? cog % 360 : null };
-        // measured on board (knots and degrees in the file), only what makes sense
+        // measured on board (knots and degrees in the file), only what makes sense (over 70 kt is an anemometer glitch)
         if (p && (p.tws !== undefined || p.sea !== undefined || p.hdg !== undefined || p.stw !== undefined)) {
             const kn = (v: unknown, max: number): number | null => { const x = num(v); return x !== null && x >= 0 && x < max ? x * KNOT : null; };
             const deg = (v: unknown): number | null => { const x = num(v); return x !== null && x >= 0 && x <= 360 ? x % 360 : null; };
             const sea = num(p.sea);
-            const on = { tws: kn(p.tws, 120), twd: deg(p.twd), gust: kn(p.gust, 150), hdg: deg(p.hdg), stw: kn(p.stw, 60), sea: sea !== null && sea > -3 && sea < 40 ? sea : null };
+            const on = { tws: kn(p.tws, 70), twd: deg(p.twd), gust: kn(p.gust, 70), hdg: deg(p.hdg), stw: kn(p.stw, 60), sea: sea !== null && sea > -3 && sea < 40 ? sea : null };
             if (Object.values(on).some(v => v !== null)) {pt.on = on;}
         }
         raw.push(pt);

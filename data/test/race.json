@@ -6,13 +6,18 @@
         "boatName": "",
         "country": "Belgium",
         "tagline": "Windy athlete",
+        "mission": "Kitesurf for Clean Water",
+        "donate": {
+            "label": "Support clean water",
+            "url": "https://www.atlanticcrossing.world/tankful/"
+        },
         "flag": "BE",
         "photo": "../koen.jpg",
         "background": "",
-        "url": "",
+        "url": "https://www.atlanticcrossing.world/",
         "links": [
             {
-                "label": "Instagram",
+                "label": "Instagram @koendarras",
                 "url": "https://www.instagram.com/koendarras/"
             }
         ]
@@ -20,21 +25,21 @@
     "race": {
         "name": "Atlantic Kite Crossing · test",
         "short": "Atlantic Kite Crossing",
-        "url": "",
+        "url": "https://www.atlanticcrossing.world/",
         "about": "",
         "links": []
     },
     "start": {
-        "name": "Galicia",
-        "lat": 42.8,
-        "lon": -10.98,
+        "name": "Mindelo",
+        "lat": 16.8869,
+        "lon": -24.9881,
         "time": "2026-12-01T00:00:00Z",
         "confirmed": true
     },
     "finish": {
-        "name": "Tenerife",
-        "lat": 28.4636,
-        "lon": -16.2518
+        "name": "Caribbean",
+        "lat": 14.6037,
+        "lon": -61.0742
     },
     "status": "racing",
     "endTime": null,
@@ -81,11 +86,11 @@
     "watch": [
         {
             "layer": "dustsm",
-            "text": "Between the Canaries and Cape Verde the wind carries sand off the Sahara."
+            "text": "Around Cabo Verde the wind carries sand off the Sahara."
         },
         {
             "layer": "gust",
-            "text": "Around Cape Verde the islands break the trade wind into gusts."
+            "text": "Leaving Cabo Verde, the islands break the trade wind into gusts."
         },
         {
             "layer": "waves",
@@ -106,5 +111,5 @@
         "device": "W2K-348447",
         "from": "oldest"
     },
-    "_test": "The test plugin's data (windy-plugin-racetrack-test): the support boat's real positions and instruments on its way to Tenerife, shown as a crossing so the live dashboard can be tried. Not read by the public plugin."
+    "_test": "The test plugin's data (windy-plugin-racetrack-test): the support boat's real positions and instruments, shown as the crossing Mindelo → Caribbean (Koen's team, 28 Dec; the finish is Martinique's position until the port is confirmed) so the live dashboard can be tried. Not read by the public plugin."
 }

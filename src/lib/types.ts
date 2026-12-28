@@ -30,6 +30,10 @@ export interface RaceInfo {
         about: string;
         /** one short line under the name, e.g. "Windy athlete"; '' = none */
         tagline: string;
+        /** what they do it for, e.g. "Kitesurf for Clean Water" (race.json athlete.mission); '' = none */
+        mission: string;
+        /** a button to support that cause, e.g. "Support clean water" → a donation page (athlete.donate); null = none */
+        donate: Link | null;
         /** their website and social media */
         links: Link[];
     };

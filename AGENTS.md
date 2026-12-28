@@ -111,6 +111,10 @@ lists every test scenario and the checks to do by hand in real Windy.
   chips under the chart: the model is picked in the "All models" menu above it (next to the days menu); a picked model
   gets its row of Windy's coloured wind cells (every 6 hours, arrow and number); the hover tag carries each model's wind
   and arrow. The measured line is solid sky blue, the models dashed in colour.
+- **Koen's cause** (Koen's team, 28 Dec; test plugin first): race.json `athlete.mission` ("Kitesurf for Clean Water",
+  after the tagline or on its own line, theme.ts `MISSION_STYLE`) and `athlete.donate` { label, url } ("Support clean
+  water", a white button with a blue drop, `src/ui/Donate.svelte`): on the Follow page first, in the teaser before who
+  to follow, and where theme.ts `DONATE_IN` says ('top' card, 'find' page end). Three placements sent to the owner.
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

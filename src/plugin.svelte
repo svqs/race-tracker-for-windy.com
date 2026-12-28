@@ -210,6 +210,12 @@
 
         {#if teaserMode}
             <!-- the teaser ends with who to follow (there's no Follow page yet) and a quiet line -->
+            {#if race.athlete.donate}
+                <div class="teaser t-sec">
+                    {#if race.athlete.mission}<b class="t-h">{ race.athlete.mission }</b>{/if}
+                    <div class="links"><Donate link={ race.athlete.donate } /></div>
+                </div>
+            {/if}
             <div class="teaser t-sec">
                 <b class="t-h">{ fill(W.followWho, { short: race.athlete.short }) }</b>
                 <div class="links">
@@ -239,6 +245,12 @@
             <div class="card">
                 <b>{ W.waitTitle }</b>
                 <p class="p muted">{ fill(W.waitText, { short: race.athlete.short }) }</p>
+            </div>
+        {/if}
+        {#if race.athlete.donate && DONATE_IN.includes('find') && !teaserMode}
+            <div class="card about donatecard">
+                {#if race.athlete.mission}<b class="h3">{ race.athlete.mission }</b>{/if}
+                <div class="links"><Donate link={ race.athlete.donate } /></div>
             </div>
         {/if}
         {#if race.officialUrl && !teaserMode}
@@ -296,6 +308,13 @@
 
     {:else}
 <!-- ================= FOLLOW: their social media, others to follow (Windy.com), the race website. Nothing else (owner's decision) ================= -->
+        {#if race.athlete.donate && DONATE_IN.includes('follow')}
+            <!-- what they do it for, and a button to support it (Koen's team, 28 Dec) -->
+            <div class="card about">
+                <b class="h3">{ race.athlete.mission || race.athlete.donate.label }</b>
+                <div class="links"><Donate link={ race.athlete.donate } /></div>
+            </div>
+        {/if}
         <div class="card about">
             <b class="h3">{ fill(W.followWho, { short: race.athlete.short }) }</b>
             {#if race.athlete.links.length}
@@ -356,6 +375,8 @@
     import { watchList, layerName } from './lib/layers';
 
     import Stats from './ui/Stats.svelte';
+    import Donate from './ui/Donate.svelte';
+    import { DONATE_IN } from './lib/theme';
     import Dash from './ui/Dash.svelte';
     import LayerIcon from './ui/LayerIcon.svelte';
     import { crossingDays, averageDayKm } from './lib/days';

@@ -3,8 +3,14 @@
     {@html avatarHtml(race.athlete.name, photo, 'panel')}
     <span class="who-t">
         <b class="name"><span class="nm">{ race.athlete.name }</span>{@html flagHtml(race.athlete.flag, 13)}{#if rank}{#if race.officialUrl}<a class="rank" href={ race.officialUrl } target="_blank" rel="noopener noreferrer" title={ fill($words.rankTitle, rank) }>{ fill($words.rank, rank) }</a>{:else}<span class="rank" title={ fill($words.rankTitle, rank) }>{ fill($words.rank, rank) }</span>{/if}{/if}</b>
-        {#if race.athlete.tagline}<span class="tagline">{ race.athlete.tagline }</span>{/if}
+        {#if MISSION_STYLE === 'inline' && (race.athlete.tagline || race.athlete.mission)}
+            <span class="tagline">{ [race.athlete.tagline, race.athlete.mission].filter(Boolean).join(' · ') }</span>
+        {:else}
+            {#if race.athlete.tagline}<span class="tagline">{ race.athlete.tagline }</span>{/if}
+            {#if race.athlete.mission}<span class="mission">{ race.athlete.mission }</span>{/if}
+        {/if}
         <small>{ [race.athlete.boat, race.athlete.boatName, race.race.short].filter(Boolean).join(' · ') }</small>
+        {#if race.athlete.donate && DONATE_IN.includes('top')}<span class="dn"><Donate link={ race.athlete.donate } small /></span>{/if}
     </span>
 </div>
 {#if numbers}
@@ -35,6 +41,8 @@
     import { fmtDist, distLabel, fmtSpeed, windLabel, speedUnit } from '../lib/units';
     import type { RaceInfo, Settings } from '../lib/types';
     import type { RaceState } from '../lib/race';
+    import { DONATE_IN, MISSION_STYLE } from '../lib/theme';
+    import Donate from './Donate.svelte';
 
     export let race: RaceInfo;
     export let st: RaceState;
@@ -68,6 +76,9 @@
     small { color: var(--rt-uSub, #b0b0b0); font-size: 12px; }
     /* "Windy athlete" (race.json athlete.tagline), right under the name */
     .tagline { font-size: 12.5px; font-weight: 500; color: var(--rt-uText, #f8f8f8); opacity: 0.92; margin-top: -2px; }
+    /* what they do it for (athlete.mission), when it has its own line */
+    .mission { font-size: 12.5px; font-weight: 600; color: var(--rt-uText, #f8f8f8); margin-top: -2px; }
+    .dn { margin-top: 3px; }
     .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; } }
     /* before a start window there are two numbers (the day, the distance): half the width each */
     .stats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }

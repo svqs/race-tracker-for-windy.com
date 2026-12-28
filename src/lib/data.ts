@@ -49,6 +49,10 @@ export function readRace(value: unknown): RaceInfo | null {
             // "about" at the top of the file is the athlete's (the first race.json had it there)
             about: str(a?.about, 1200) || str(o.about, 1200), links: readLinks(a?.links, a?.url),
             tagline: str(a?.tagline, 40),
+            // what they do it for, and a button to support it (Koen's team, 28 Dec): "mission": "Kitesurf for Clean Water",
+            // "donate": { "label": "Support clean water", "url": "https://…" }
+            mission: str(a?.mission, 60),
+            donate: (() => { const d = rec(a?.donate); const url = safeUrl(d?.url); const label = str(d?.label, 40); return url && label ? { label, url } : null; })(),
         },
         race: { name: str(r?.name, 120), short: str(r?.short, 60) || str(r?.name, 60), url: safeUrl(r?.url), about: str(r?.about, 1200), links: readLinks(r?.links, r?.url) },
         start: { ...start, time: startTime, confirmed: rec(o.start)?.confirmed !== false },

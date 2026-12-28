@@ -2,6 +2,11 @@
  * racetrack's look: every colour, shape and map mark in one place, the same tokens as spotlog's Style Lab
  * (so the two plugins look like siblings). They become CSS variables --rt-<token>.
  */
+/** where the donate button shows (race.json athlete.donate), and the mission's place under the name: 'inline' after
+ *  the tagline ("Windy athlete · Kitesurf for Clean Water") or its own 'line' */
+export const DONATE_IN: ('top' | 'follow' | 'find')[] = ['follow'];
+export const MISSION_STYLE: 'inline' | 'line' = 'inline';
+
 export const THEME = {
     // the track on the map, the boat and the line to the finish
     // owner, 30 Oct: the track black (cooler with Windy's colours), with a faint light edge so it still shows on dark layers
@@ -33,6 +38,8 @@ export const THEME = {
     // hover tag; a soft tint for fills
     onBoard: '#62b6f0', onBoardSoft: 'rgba(98, 182, 240, 0.18)', onBoardLight: '#62b6f0', onBoardButton: '#2b8fd6',
     onBoardText: '#b0b0b0', onBoardIcon: '#b0b0b0',
+    // the donate button (athlete.donate): white like Windy's own main buttons on dark, a blue drop
+    donateBg: '#f8f8f8', donateHover: '#ffffff', donateText: '#1c1c1c', donateIcon: '#2b8fd6',
     uGround: '#2e2e2e', uCard: '#3c3c3c', uLine: '#4d4d4d', uText: '#f8f8f8', uSub: '#b0b0b0',
     uOutline: '#5a5a5a', uInk: '#1c1c1c', uQuiet: '#7a7a7a', uHoverBg: '#424242', uHoverLine: '#777777', star: '#d49500',
     // big action buttons

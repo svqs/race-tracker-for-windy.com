@@ -6,13 +6,18 @@
         "boatName": "",
         "country": "Belgium",
         "tagline": "Windy athlete",
+        "mission": "Kitesurf for Clean Water",
+        "donate": {
+            "label": "Support clean water",
+            "url": "https://www.atlanticcrossing.world/tankful/"
+        },
         "flag": "BE",
         "photo": "koen.jpg",
         "background": "",
-        "url": "",
+        "url": "https://www.atlanticcrossing.world/",
         "links": [
             {
-                "label": "Instagram",
+                "label": "Instagram @koendarras",
                 "url": "https://www.instagram.com/koendarras/"
             }
         ]
@@ -20,19 +25,19 @@
     "race": {
         "name": "Atlantic Kite Crossing",
         "short": "Atlantic Kite Crossing",
-        "url": "",
+        "url": "https://www.atlanticcrossing.world/",
         "about": "",
         "links": []
     },
     "start": {
-        "name": "Tenerife",
-        "lat": 28.4636,
-        "lon": -16.2518,
-        "time": "2027-01-03T08:00:00Z",
+        "name": "Mindelo",
+        "lat": 16.8869,
+        "lon": -24.9881,
+        "time": "2027-01-20T08:00:00Z",
         "confirmed": false
     },
     "finish": {
-        "name": "Martinique",
+        "name": "Caribbean",
         "lat": 14.6037,
         "lon": -61.0742
     },
@@ -81,11 +86,11 @@
     "watch": [
         {
             "layer": "dustsm",
-            "text": "Between the Canaries and Cape Verde the wind carries sand off the Sahara."
+            "text": "Around Cabo Verde the wind carries sand off the Sahara."
         },
         {
             "layer": "gust",
-            "text": "Around Cape Verde the islands break the trade wind into gusts."
+            "text": "Leaving Cabo Verde, the islands break the trade wind into gusts."
         },
         {
             "layer": "waves",
@@ -102,11 +107,11 @@
     ],
     "teaser": {
         "eyebrow": "Coming in January",
-        "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. He leaves Tenerife in the second half of January, as soon as the trade winds allow, and heads for Martinique.",
+        "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. He leaves Mindelo in Cabo Verde around 20 January, as soon as the trade winds allow, and heads for the Caribbean.",
         "facts": [
             {
                 "label": "Leaves",
-                "value": "Second half of January"
+                "value": "Around 20 January"
             },
             {
                 "label": "Support boat",

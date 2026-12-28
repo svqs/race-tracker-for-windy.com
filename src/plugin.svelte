@@ -363,7 +363,7 @@
 
     import config from './pluginConfig';
     import { LOGO_FONT_CSS } from './lib/logo-font';
-    import { themeCss } from './lib/theme';
+    import { themeCss, DONATE_IN } from './lib/theme';
     import { words, fill, rich, nth, t as tr, COPY } from './lib/copy';
     import { defaultDataUrl, loadRace, lastLoaded } from './lib/source';
     import { trackUrl } from './lib/data';
@@ -376,7 +376,6 @@
 
     import Stats from './ui/Stats.svelte';
     import Donate from './ui/Donate.svelte';
-    import { DONATE_IN } from './lib/theme';
     import Dash from './ui/Dash.svelte';
     import LayerIcon from './ui/LayerIcon.svelte';
     import { crossingDays, averageDayKm } from './lib/days';

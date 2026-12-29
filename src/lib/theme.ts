@@ -4,8 +4,8 @@
  */
 /** where the donate button shows (race.json athlete.donate), and the mission's place under the name: 'inline' after
  *  the tagline ("Windy athlete · Kitesurf for Clean Water") or its own 'line' */
-export const DONATE_IN: ('top' | 'follow' | 'find')[] = ['follow'];
-export const MISSION_STYLE: 'inline' | 'line' = 'inline';
+export const DONATE_IN: ('top' | 'follow' | 'find')[] = ['top', 'follow'];
+export const MISSION_STYLE: 'inline' | 'line' = 'line';
 
 export const THEME = {
     // the track on the map, the boat and the line to the finish

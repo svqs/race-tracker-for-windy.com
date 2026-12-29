@@ -114,7 +114,8 @@ lists every test scenario and the checks to do by hand in real Windy.
 - **Koen's cause** (Koen's team, 28 Dec; test plugin first): race.json `athlete.mission` ("Kitesurf for Clean Water",
   after the tagline or on its own line, theme.ts `MISSION_STYLE`) and `athlete.donate` { label, url } ("Support clean
   water", a white button with a blue drop, `src/ui/Donate.svelte`): on the Follow page first, in the teaser before who
-  to follow, and where theme.ts `DONATE_IN` says ('top' card, 'find' page end). Three placements sent to the owner.
+  to follow, and where theme.ts `DONATE_IN` says. Owner's pick B (29 Dec): the mission on its own line under the
+  tagline and a small button in the top card ('top', 'follow'; 'find' puts a card at the end of Find's page).
 - **Koen Darras draft** (owner, 1 Dec): `data/drafts/koen/` (race.json, empty track.json) for his Atlantic Kite
   Crossing (Tenerife → Martinique, target 3 Jan 2027). The live plugin still reads Milan's `data/race.json`; preview the
   draft in the sandbox with `?draft=koen`. Switching over: docs/data.md, "Following someone else".

@@ -239,7 +239,7 @@ with sync_playwright() as p:
     ctx, pg = open_page(b, 'scenario=real')
     t = pg.inner_text('.watch')
     # the repository's live race.json (Koen's crossing since 2 Dec: the teaser, his own weather lines)
-    check("S15 real race.json: the live race's own weather lines (Koen: Saharan dust)", 'Between the Canaries and Cape Verde' in t, t[:200])
+    check("S15 real race.json: the live race's own weather lines (Koen: Saharan dust)", 'Around Cabo Verde the wind carries sand' in t, t[:200])
     ctx.close()
 
     # S20 Windy's forecast never closes Race Tracker (bug 2 Nov: rqstOpen of the forecast closes the right-hand pane) ------

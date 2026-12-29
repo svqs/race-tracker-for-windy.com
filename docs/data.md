@@ -143,9 +143,9 @@ speed (knots, over the ground: worked out from the apparent wind, the heading an
 comes from (°), `gust` the strongest of those minutes (knots), `hdg` heading (° true), `stw` speed through water
 (knots), `sea` sea temperature (°C). The dashboard shows them (AGENTS.md, "Measured on the boat").
 
-**The private test plugin** reads `data/test/` (race.json with this feed and `"from": "oldest"`: the first runs read
-everything ActisenseCloud still keeps, 3000 blocks (about two days) a run; track.json; actisense.json). update-track runs it as its own
-step after the public positions; it never holds them up.
+Koen's race.json has this feed with `"from": "oldest"` (owner, 29 Dec: one plugin, the live dashboard): the first runs
+read everything ActisenseCloud still keeps, 3000 blocks (about two days) a run; the cursor is in data/actisense.json. The
+private test plugin that read `data/test/` until 29 Dec is gone; its track and cursor moved to data/.
 
 On the boat: upload every 60 seconds while moving (console → the device → Configuration), and a micro SD card in the
 W2K-2 so it keeps days of data while offline (Actisense support, 8 Dec 2026). API: https://app.acti-cloud.com/swagger.

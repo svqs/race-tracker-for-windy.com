@@ -68,21 +68,22 @@ lists every test scenario and the checks to do by hand in real Windy.
   the organisers' map's positions (every 15 minutes), each marked `"src": "official"`, never within 30 minutes of a feed
   position; the feed stays first. A feed that fails is fine when the backup fills in; the map unreadable never stops the
   feed. Repository variable `OFFICIAL_BACKUP=off` switches it off. No plugin release needed (data only).
-- **Live race since 2 Dec: Koen Darras** (owner): `data/race.json` is Koen's (the teaser until his start is confirmed),
-  with `"feed": "off"` because the Actions variables still hold Milan's YB feed (remove it once Koen's tracker is set).
+- **Live race since 2 Dec: Koen Darras** (owner): `data/race.json` is Koen's: Mindelo (around 20 Jan, `confirmed`
+  false) → Caribbean (Martinique's position until the port is confirmed), the live dashboard, the boat's Actisense feed.
   Milan's Route du Rhum is kept in `data/archive/milan-rdr-2026/` (race, track, ranking, videos, photos); `npm start`
   still makes its made-up day 4 from there. `npm run start:real` shows the live data (Koen) in developer mode.
 - **Koen's feed: the support boat's Actisense gateway** (owner, 8 Dec): race.json `"feed": { "type": "actisense",
   "device": "W2K-348447" }` (beats the YB variables), token in the secret `ACTISENSE_TOKEN`; `scripts/actisense.mjs`
   decodes PGN 129029/129025/129026 from ActisenseCloud's raw blocks, one position per 5 minutes, cursor in
   `data/actisense.json`. See docs/data.md, "The boat's own gateway".
-- **The private test plugin** (owner, 8 Dec; 1.2.13): "Race Tracker (test)", `windy-plugin-racetrack-test`, private
-  (not in Windy's gallery; installed by its link: windy.com/plugins → Load plugin directly from URL). Same code, built by
-  `npm run build:test` (scripts/build-test.mjs writes the test name into src/pluginConfig.ts for the build and puts it
-  back), reads `data/test/race.json`: the support boat's real data (Actisense, `"from": "oldest"`), shown as a crossing
-  Galicia → Tenerife with the dashboard. publish-plugin has an `edition` choice (public / test). `npm run start:test`
-  serves it to developer mode with the live test data. The public plugin and `data/race.json` are untouched.
-- **Measured on the boat** (owner, 8 Dec; dashboard, test plugin): track points can carry the boat's own readings
+- **One plugin** (owner, 29 Dec; 1.2.30): the private test plugin (`windy-plugin-racetrack-test`, data/test/) is gone;
+  there is only Race Tracker, and publish-plugin has no edition choice. Koen's `data/race.json` is the live dashboard with
+  the support boat's feed (its track and cursor moved from data/test/; the teaser settings are kept in
+  `data/archive/koen-teaser-2026-12/`). Before the start the dashboard shows too: one line on top, "The crossing starts in
+  about 22 days" (copy.ts `dashStartsIn…`, by calendar days; "about" while `start.confirmed` is false, "any day now"
+  once that day is here), the boat's own data where there is some, and "Soon" for Sailed, Halfway, the last 7 days, today
+  and on the kite (Whole route: the same line). Map: the boat where it is now, the course from the start.
+- **Measured on the boat** (owner, 8 Dec; dashboard): track points can carry the boat's own readings
   (`tws`, `twd`, `gust`, `hdg`, `stw`, `sea`; knots, degrees, °C), kept by readTrack as `on`. Quiet
   (owner 14 Dec, after red, white, blue and green felt chaotic): the words, a little weather station
   (`src/ui/Station.svelte`) and the arrows in the labels' grey (`--rt-onBoardText`, `--rt-onBoardIcon`); colour only where the
@@ -111,7 +112,7 @@ lists every test scenario and the checks to do by hand in real Windy.
   chips under the chart: the model is picked in the "All models" menu above it (next to the days menu); a picked model
   gets its row of Windy's coloured wind cells (every 6 hours, arrow and number); the hover tag carries each model's wind
   and arrow. The measured line is solid sky blue, the models dashed in colour.
-- **Koen's cause** (Koen's team, 28 Dec; test plugin first): race.json `athlete.mission` ("Kitesurf for Clean Water",
+- **Koen's cause** (Koen's team, 28 Dec): race.json `athlete.mission` ("Kitesurf for Clean Water",
   after the tagline or on its own line, theme.ts `MISSION_STYLE`) and `athlete.donate` { label, url } ("Support clean
   water", a white button with a blue drop, `src/ui/Donate.svelte`): on the Follow page first, in the teaser before who
   to follow, and where theme.ts `DONATE_IN` says. Owner's pick B (29 Dec): the mission on its own line under the
@@ -160,7 +161,6 @@ lists every test scenario and the checks to do by hand in real Windy.
 |---|---|
 | Work on it live in Windy (sample race, rebuild on save, https://localhost:9999/plugin.js) | `npm start`, see [README.md](README.md) |
 | Koen mid-crossing on the live dashboard (made-up day 12, with made-up readings from the boat) | `npm run start:koen-live` |
-| The private test plugin: build · served to developer mode with the live data/test/ | `npm run build:test` · `npm run start:test` |
 | Build `dist/plugin.js` + `.min.js` | `npm run build` |
 | Everything (lint, types, version pair, unit checks, data and feed scenarios, data files, build) | `npm run check` |
 | Data scenarios (loading the files, good and bad) · feed scenarios (the Action's tracker reader) | `npm run test:fetch` · `npm run test:feed` |

@@ -29,7 +29,7 @@ import { readOfficial, gate, compare } from './official.mjs';
 import { readActisense, points as toPoints } from './actisense.mjs';
 
 const FILE = process.argv[2] || 'data/track.json';
-// race.json next to track.json: data/race.json, or data/test/race.json for the test plugin
+// race.json next to track.json (data/race.json; a race in another folder reads its own)
 const race = JSON.parse(readFileSync(join(dirname(FILE), 'race.json'), 'utf8'));
 // race.json "feed": "off": the repository's feed belongs to someone else (the race before), so nothing is read until
 // the new athlete's tracker is set in the Actions variables and "feed" is removed (owner, 2 Dec: Milan → Koen)

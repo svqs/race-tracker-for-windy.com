@@ -6,19 +6,20 @@
 {#if hasBoat}<span class="sect"><span>{ W.dashBoatSection }</span>{#if board}<em class="ok"><i></i>{ fill(W.dashLiveAgo, { ago: boardAgo }) }</em>{/if}</span>{/if}
 <div class="dash">
     <!-- the route: ring, sailed, to go, halfway (owner, 8 Dec: no "from to" title) -->
-    <button class="route" on:click={ () => toggle('route') } aria-expanded={ open === 'route' }>
+    <!-- before the start (owner, 29 Dec: the dashboard is public from now on): the whole distance to go, "Soon" for the rest -->
+    <button class="route" on:click={ () => { if (!soon) {toggle('route');} } } aria-expanded={ open === 'route' } class:soon disabled={ soon }>
         <span class="ring">
             <svg width="112" height="112" viewBox="0 0 112 112" aria-hidden="true">
                 <circle cx="56" cy="56" r="50" fill="none" stroke="var(--rt-uLine, #4d4d4d)" stroke-width="5" />
                 {#if progress > 0}<path d={ arc(progress) } fill="none" stroke="var(--rt-highlight, #d49500)" stroke-width="5" stroke-linecap="round" />{/if}
             </svg>
-            <span class="ring-in"><b class="num">{ fmtDist(st.sailed, S.dist) }</b><small>{ distLabel(S.dist) }</small></span>
+            <span class="ring-in"><b class="num">{ fmtDist(soon ? st.toFinish : st.sailed, S.dist) }</b><small>{ soon ? fill(W.dashUnitToGo, { unit: distLabel(S.dist) }) : distLabel(S.dist) }</small></span>
         </span>
         <span class="facts">
-            <span class="fh"><Chev on={ open === 'route' } /></span>
-            <span class="fact"><span>{ W.dashSailed }</span><b>{ fmtDist(st.sailed, S.dist) } { distLabel(S.dist) }</b></span>
+            {#if !soon}<span class="fh"><Chev on={ open === 'route' } /></span>{/if}
+            <span class="fact"><span>{ W.dashSailed }</span>{#if soon}<b class="sn">{ W.dashSoon }</b>{:else}<b>{ fmtDist(st.sailed, S.dist) } { distLabel(S.dist) }</b>{/if}</span>
             <span class="fact"><span>{ W.dashToGo }</span><b>{ fmtDist(st.toFinish, S.dist) } { distLabel(S.dist) }</b></span>
-            <span class="fact"><span>{ W.dashHalfway }</span><b>{ halfway }</b></span>
+            <span class="fact"><span>{ W.dashHalfway }</span>{#if soon}<b class="sn">{ W.dashSoon }</b>{:else}<b>{ halfway }</b>{/if}</span>
         </span>
     </button>
     {#if open === 'route'}
@@ -167,8 +168,18 @@
      he's back on the boat, at the end of the day): the last 7 days, today, time on the kite -->
 <span class="sect"><span>{ race.athlete.short }</span>{#if today && today.km > 0}<em class="upd">{ fill(W.dashUpdated, { time: hhmm(today.last, today.end.lon) }) }</em>{/if}</span>
 <div class="dash">
+    {#if soon}
+        <!-- before the start: the athlete's own tiles, "Soon" until his first day -->
+        <span class="weekc soon"><span class="tl1">{ W.dashWeek }</span><b class="sn">{ W.dashSoon }</b></span>
+        <div class="grid2">
+            <span class="tile soon"><span class="tl1">{ W.dashToday }</span><b class="sn">{ W.dashSoon }</b></span>
+            <span class="tile soon"><span class="tl1">{ W.dashKite }</span><b class="sn">{ W.dashSoon }</b></span>
+        </div>
+    {/if}
     <!-- the last 7 days: a circle a day, bigger the further he got; the best day orange, today white -->
-    {#if open === 'week'}
+    {#if soon}
+        <!-- (nothing more before the start) -->
+    {:else if open === 'week'}
         <div class="more">
             <span class="ch"><small>{ W.dashWeek }</small><button class="x" on:click={ () => (open = null) } aria-label={ W.dashClose }><Chev on /></button></span>
             <span class="week big7">
@@ -231,7 +242,7 @@
             </span>
         </div>
     {/if}
-    {#if today}
+    {#if today && !soon}
         <div class="grid2" class:one={ open === 'today' || open === 'kite' }>
             {#if open !== 'today'}
                 <button class="tile" on:click={ () => toggle('today') }>
@@ -276,6 +287,8 @@
     export let windNow: Hour | null = null;
     export let here: { lat: number; lon: number };
     export let now = Date.now();
+    // before the start: the boat's own data where there is some, "Soon" for what only the crossing brings
+    $: soon = st.phase === 'before';
 
     type Open = null | 'route' | 'wind' | 'gust' | 'waves' | 'week' | 'today' | 'kite' | 'board';
     const CONDS: ('wind' | 'gust' | 'waves')[] = ['wind', 'gust', 'waves'];
@@ -571,6 +584,13 @@
 
 <style>
     /* quiet section names with a coloured status at the right (owner, 11 Dec, after Windy's internal tools) */
+    /* before the start: "Soon" in the labels' grey where a number will be */
+    .sn { font-size: 15px; font-weight: 500; color: var(--rt-uSub, #b0b0b0); }
+    .tile .sn { display: block; margin-top: 6px; }
+    .fact .sn { font-size: inherit; font-weight: 500; }
+    .weekc.soon { align-items: flex-start; text-align: left; cursor: default; border-top: 0; gap: 6px; }
+    .weekc.soon .sn { margin: 0; }
+    .tile.soon, .route.soon { cursor: default; }
     .sect { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px -2px; font-size: 11.5px; font-weight: 500;
         letter-spacing: .06em; color: var(--rt-uSub, #b0b0b0); }
     .sect em { font-style: normal; font-size: 11.5px; letter-spacing: 0; font-weight: 500; display: inline-flex; align-items: center; gap: 6px; }

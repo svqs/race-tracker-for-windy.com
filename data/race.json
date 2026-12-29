@@ -105,31 +105,10 @@
             "text": "The northeast trade winds: he leaves when they settle in."
         }
     ],
-    "teaser": {
-        "eyebrow": "Coming in January",
-        "lead": "Koen Darras wants to be the first person to cross the Atlantic on a kite. He leaves Mindelo in Cabo Verde around 20 January, as soon as the trade winds allow, and heads for the Caribbean.",
-        "facts": [
-            {
-                "label": "Leaves",
-                "value": "Around 20 January"
-            },
-            {
-                "label": "Support boat",
-                "value": "Windfall"
-            }
-        ],
-        "sections": [
-            {
-                "title": "Why the Atlantic",
-                "text": "Koen made his name on mountains: Denali, then Mont Blanc, the Matterhorn and the Eiger in nine days, and ten 6,000 m peaks in the Andes in under two months. His project 7 Summits & 7 Seas takes him from the summits to the oceans. After kiting across the English Channel, the Atlantic is the big one: nobody has crossed it on a kite yet."
-            },
-            {
-                "title": "A day on the board",
-                "text": "He kites only in daylight, zigzagging downwind around his support boat Windfall, and sleeps on board at night. Before sunrise he goes back to the exact spot where he stopped, so every mile is his own. The whole crossing could take up to two months."
-            }
-        ],
-        "footer": "Keep Race Tracker in your plugins: the day {short} leaves, his live track shows up right here."
+    "feed": {
+        "type": "actisense",
+        "device": "W2K-348447",
+        "from": "oldest"
     },
-    "feed": "off",
     "layout": "dashboard"
 }

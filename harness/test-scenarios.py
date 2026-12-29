@@ -240,6 +240,10 @@ with sync_playwright() as p:
     t = pg.inner_text('.watch')
     # the repository's live race.json (Koen's crossing since 2 Dec: the teaser, his own weather lines)
     check("S15 real race.json: the live race's own weather lines (Koen: Saharan dust)", 'Around Cabo Verde the wind carries sand' in t, t[:200])
+    # one plugin since 29 Dec: the live dashboard before the start, a line on top, "Soon" where only the crossing brings numbers
+    top = text(pg, '.status-line')
+    soon = pg.locator('.dash .sn').count()
+    check('S15 real race.json before the start: the dashboard, "The crossing starts in about N days" on top, Soon for Sailed, Halfway, the last 7 days, today, on the kite', re.search(r'The crossing starts (in about \d+ days|any day now)', top) is not None and soon == 5 and pg.locator('.dash .route').count() == 1, (top, soon))
     ctx.close()
 
     # S20 Windy's forecast never closes Race Tracker (bug 2 Nov: rqstOpen of the forecast closes the right-hand pane) ------

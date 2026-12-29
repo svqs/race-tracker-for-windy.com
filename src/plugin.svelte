@@ -72,6 +72,9 @@
                 {#if !barMode}<h2 class="t-title">{ W.soonTitle }</h2>{/if}
                 {#if race.teaser.lead}<p class="t-lead">{ fill(race.teaser.lead, { short: race.athlete.short }) }</p>{/if}
             </div>
+        {:else if phase === 'before' && dash}
+            <!-- the dashboard before the start: one line on top, when the crossing starts (owner, 29 Dec) -->
+            <div class="status-line wait"><i class="live-dot"></i><span>{ startsLine }</span>{#if sunsetPill}<span class="sunpill">{ sunsetPill }</span>{/if}</div>
         {:else if phase === 'before'}
             <div class="status-line wait"><i class="live-dot"></i><span>{ W.notStarted }</span></div>
             <div class="card status">
@@ -260,7 +263,9 @@
 
     {:else if tab === 'track' && dash}
 <!-- ================= WHOLE ROUTE (the dashboard): the totals, then every day, newest first; a tap shows where it ended ================= -->
-        {#if !ddays.length}
+        {#if phase === 'before'}
+            <div class="empty">{ startsLine }</div>
+        {:else if !ddays.length}
             <div class="empty">{ W.trackEmpty }</div>
         {:else}
             <div class="ddays">
@@ -721,7 +726,17 @@
     $: navList = teaserMode ? NAV.filter(([k]) => k === 'now') : NAV;
     $: if (teaserMode && tab !== 'now') {tab = 'now';}
     /** the live dashboard (race.json "layout": "dashboard"; owner's Dashboard B, 2 Dec) once the race is on */
-    $: dash = race?.layout === 'dashboard' && !teaserMode && phase !== 'before';
+    // the dashboard, also before the start (owner, 29 Dec: one public plugin, the live dashboard from now on, a line on
+    // top saying when the crossing starts and "Soon" where only the crossing brings numbers)
+    $: dash = race?.layout === 'dashboard' && !teaserMode;
+    $: startsLine = (() => {
+        if (!race || phase !== 'before') {return '';}
+        // whole days between today and the start day, in the viewer's own calendar
+        const noon = (t: number) => new Date(t).setHours(12, 0, 0, 0);
+        const n = Math.round((noon(race.start.time) - noon(now)) / 864e5);
+        if (!race.start.confirmed) {return n > 1 ? fill(W.dashStartsInAbout, { n }) : W.dashStartsSoon;}
+        return n > 1 ? fill(W.dashStartsIn, { n }) : n === 1 ? W.dashStartsTomorrow : W.dashStartsToday;
+    })();
     $: ddays = dash && race ? crossingDays(racePts, race.start.time, now) : [];
     $: dAvg = averageDayKm(ddays);
     // best and calmest: whole days only (today isn't over), days with no positions left out

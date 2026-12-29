@@ -665,7 +665,7 @@ await scenario('F44 ActisenseCloud: an anemometer glitch (87 kt wind, 104 kt gus
     assert.ok(p.gust < 20 && p.tws < 20, JSON.stringify(p));
 });
 
-await scenario('F43 ActisenseCloud for the test plugin: data/test/ (its own race.json, track.json and cursor); "from": "oldest" reads everything kept, a few blocks a run', async () => {
+await scenario('F43 ActisenseCloud for a race in another folder (its own race.json, track.json and cursor); "from": "oldest" reads everything kept, a few blocks a run', async () => {
     const dir = folder();
     mkdirSync(path.join(dir, 'data/test'));
     writeFileSync(path.join(dir, 'data/test/race.json'), JSON.stringify({ ...race, feed: { type: 'actisense', device: 'W2K-1', from: 'oldest' } }));

@@ -109,7 +109,7 @@ something changed and the check passed. Each scenario runs the real script in a 
 | F40 | ActisenseCloud, first run | The newest 50 blocks; decoded (GPS time, place, knots, course); one position per 5 minutes; race.json `feed` beats the YB variables; cursor saved |
 | F41 | ActisenseCloud, next runs | Carries on after the saved block; the backlog after a time offline comes in; nothing twice |
 | F42 | ActisenseCloud without `ACTISENSE_TOKEN` | A clear error, nothing written |
-| F43 | ActisenseCloud for the test plugin (`data/test/`, `"from": "oldest"`) | Its own race, track and cursor; everything kept, a few blocks a run; the live track untouched |
+| F43 | ActisenseCloud for a race in another folder (`"from": "oldest"`) | Its own race, track and cursor; everything kept, a few blocks a run; the live track untouched |
 | F21 | YB's real answer (my.yb.tl/oceancall, 30 Oct: `t` latitude, `g` longitude, no speed) | Read exactly |
 
 F22–F25 are **skipped** (shown with `-`, not failed) while the official-map check in `scripts/fetch-track.mjs` is

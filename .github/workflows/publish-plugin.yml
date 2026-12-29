@@ -1,13 +1,8 @@
 name: publish-plugin
 # Uploads a new version to windy-plugins.com. Run it by hand (Actions → publish-plugin → Run workflow).
 on:
+    # one plugin, Race Tracker (owner, 29 Dec: the private test edition is gone)
     workflow_dispatch:
-        inputs:
-            edition:
-                description: 'public: Race Tracker for everyone · test: the private test plugin (windy-plugin-racetrack-test, not in the gallery, installed by its link; reads data/test/)'
-                type: choice
-                options: [public, test]
-                default: public
 jobs:
     publish-plugin:
         runs-on: ubuntu-latest
@@ -18,7 +13,7 @@ jobs:
             - name: Build
               run: |
                   npm ci
-                  if [ "${{ inputs.edition }}" = "test" ]; then npm run build:test; else npm run build; fi
+                  npm run build
             - name: Publish Plugin
               run: |
                   if [ -z "$WINDY_API_KEY" ]; then
@@ -34,6 +29,6 @@ jobs:
                   cat /tmp/response.txt; echo ""
                   url=$(sed 's#\\/#/#g' /tmp/response.txt | grep -oE 'https://windy-plugins\.com/[^" ]+plugin\.min\.js' | head -1 || true)
                   if [ -n "$url" ]; then
-                    { echo "## racetrack (${{ inputs.edition }}) is published"; echo ""; echo "Install URL (windy.com/plugins > Load plugin directly from URL):"; echo ""; echo "\`$url\`"; } >> "$GITHUB_STEP_SUMMARY"
+                    { echo "## Race Tracker is published"; echo ""; echo "Install URL (windy.com/plugins > Load plugin directly from URL):"; echo ""; echo "\`$url\`"; } >> "$GITHUB_STEP_SUMMARY"
                   fi
                   exit $ok
